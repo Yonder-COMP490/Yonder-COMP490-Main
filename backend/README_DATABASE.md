@@ -25,12 +25,12 @@ The Spring Boot Maven project is the `backend/` folder containing this README an
 
 ## Java 25 setup for local terminal use
 
-When running Maven from PowerShell, make sure the shell is using Java 25 instead of an older JDK. The project targets Java 21+ and the installed local JDK is Eclipse Temurin 25. If `JAVA_HOME` still points to an older Java installation, Maven can fail with a release-version mismatch.
+When running Maven from PowerShell, make sure the shell is using Java 25 instead of an older JDK. The projects target Java 25 and the installed local JDK is Eclipse Temurin 25. If `JAVA_HOME` still points to an older Java installation, Maven can fail with a release-version mismatch.
 
 Set the environment for the current terminal session before running any `mvn` or `./mvnw.cmd` commands:
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot"
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 

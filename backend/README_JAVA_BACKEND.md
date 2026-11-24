@@ -1,9 +1,21 @@
 Running the Spring Boot Backend Locally
-1. Install Java JDK 21
-- Download and install Eclipse Temurin JDK 21. (https://adoptium.net/temurin/releases)
-- Select JDK 21 (not just a JRE).
+1. Install Java JDK 25
+- Download and install Eclipse Temurin JDK 25. (https://adoptium.net/temurin/releases)
+- Select JDK 25 (not just a JRE).
 - After installation, verify Java is installed by opening a terminal and running:
 java -version
+
+In PowerShell, select the JDK for the current terminal before running Maven. Replace the path if your JDK 25 installation is in a different location:
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
+```
+
+Confirm that the Maven wrapper also uses Java 25:
+```powershell
+.\mvnw.cmd -version
+```
 
 
 2. Open the Backend Directory
@@ -15,7 +27,7 @@ cd backend
 The project includes a Maven Wrapper, so you don't need to install Maven separately.
 
 Windows:
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd clean spring-boot:run
 
 
 Mac/Linux:

@@ -92,7 +92,13 @@ public class AuthService {
             throw new IllegalArgumentException("Email already in use.");
         }
 
-        //if the email isnt empty nor its on use, then the user gets created. Perhaps later we add a add a verification code to be sent to the email in question to complete registration.
+        if(request.getPassword() == null || request.getPassword().isBlank() || request.getPassword().length() < 8){
+            throw new IllegalArgumentException("Password needs to be at least 8 characters long.");
+        }
+        //Need to fix the Argument exeptions. Currently they return error 401, instead of 400 bad request for invalind password/missing email, and 409 for email conflict.
+
+
+        //if the email isnt empty nor its on use, and the password is at least 8 characters long, then the user gets created. Perhaps later we add a add a verification code to be sent to the email in question to complete registration.
 
         User user = new User();
         user.setEmail(request.getEmail());
@@ -103,15 +109,8 @@ public class AuthService {
         Profile profile = new Profile(user.getUserId(), null, null, null, null);
         profileRepository.save(profile);
         
-        // -- 1-5 rating (to be added in JSON) CATEGORIES. -- 
-        //user_id (fk pk)
-        //museums
-        //restaurants
-        //beaches
-        //parks
-        //malls 
 
-        //When a user is created, they are promped to select from 1-5 on these 5 categories, which then get saved to the Categories table.
+        //When a user is created, they are promped to select from 1-5(on the front end) on these 5 categories, which then get saved to the Categories table.
         Categorie categorie = new Categorie(user.getUserId(), request.getCatMuseum(), request.getCatRestaurants(), request.getCatBeaches(), request.getCatParks(), request.getCatMalls());
         categorieRepository.save(categorie);
 
@@ -130,3 +129,5 @@ public class AuthService {
 
     }
 }
+
+/// Blackbox testing of the login/register flow. These classes are used (write down which files are used). Input, output, did it pass or not. Repeat.
