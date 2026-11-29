@@ -1,5 +1,6 @@
 package com.yonder.backend.services;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -85,17 +86,16 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request){
         if(request.getEmail() == null || request.getEmail().isBlank()){
-            throw new IllegalArgumentException("Email is requiered");
+            throw new AuthException("Email is required", HttpStatus.BAD_REQUEST);
         }
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()){
-            throw new IllegalArgumentException("Email already in use.");
+            throw new AuthException("Email is already in use", HttpStatus.CONFLICT);
         }
 
         if(request.getPassword() == null || request.getPassword().isBlank() || request.getPassword().length() < 8){
-            throw new IllegalArgumentException("Password needs to be at least 8 characters long.");
+            throw new AuthException("Password needs to be at least 8 characters long", HttpStatus.BAD_REQUEST);
         }
-        //Need to fix the Argument exeptions. Currently they return error 401, instead of 400 bad request for invalind password/missing email, and 409 for email conflict.
 
 
         //if the email isnt empty nor its on use, and the password is at least 8 characters long, then the user gets created. Perhaps later we add a add a verification code to be sent to the email in question to complete registration.
@@ -118,10 +118,11 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail()).orElseThrow(()-> new IllegalArgumentException("Invalid password and/or username"));
+        User user = userRepository.findByEmail(request.getEmail()).orElseThrow(() ->
+                new AuthException("Invalid password and/or username", HttpStatus.UNAUTHORIZED));
 
         if(!encryptPassword.matches(request.getPassword(), user.getPasswordHash())){
-            throw new IllegalArgumentException("Invalid password and/or username");
+            throw new AuthException("Invalid password and/or username", HttpStatus.UNAUTHORIZED);
         }
         //Added JWT access token. 
         String accessToken = jwtService.generateToken(user.getEmail());
