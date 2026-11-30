@@ -49,6 +49,7 @@ public class SecurityConfig {
                     .authorizeHttpRequests(authorize -> authorize
                             .requestMatchers(
                                     "/api/auth/**",
+                                    "/api/auth2/**",
                                     "/swagger-ui/**",
                                     "/swagger-ui.html",
                                     "/v3/api-docs/**")//Add any paths to whitelist here, so they dont requiere JWT. Paths here are "public".

@@ -114,7 +114,7 @@ public class AuthService {
         Categorie categorie = new Categorie(user.getUserId(), request.getCatMuseum(), request.getCatRestaurants(), request.getCatBeaches(), request.getCatParks(), request.getCatMalls());
         categorieRepository.save(categorie);
 
-        return new AuthResponse("User Successfully registered", user.getUserId(), user.getCreatedAt(), jwtService.generateToken(user.getEmail())); //Returns a JWT authentication token when created. Lasts 1 hour. If we dont want to log-in after user registration but have them log in manually, then replace last term with a null return.
+        return new AuthResponse("User Successfully registered", user.getUserId(), jwtService.generateToken(user.getEmail())); //Returns a JWT authentication token when created. Lasts 1 hour. If we dont want to log-in after user registration but have them log in manually, then replace last term with a null return.
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -126,7 +126,7 @@ public class AuthService {
         }
         //Added JWT access token. 
         String accessToken = jwtService.generateToken(user.getEmail());
-        return new AuthResponse("Login successfull", user.getUserId(), user.getCreatedAt(), accessToken);
+        return new AuthResponse("Login successfull", user.getUserId(), accessToken);
 
     }
 }

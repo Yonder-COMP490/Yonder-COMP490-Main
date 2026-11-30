@@ -22,11 +22,11 @@ public class OpenApiConfig {
                                 .scheme("bearer")
                                 .bearerFormat("JWT")));
     }
-
+    ///Modify later. Remove one of the 2 auth paths.
     @Bean
     public OpenApiCustomizer bearerSecurityForProtectedOperations() {
         return openApi -> openApi.getPaths().forEach((path, pathItem) -> {
-            if (!path.startsWith("/api/auth/")) {
+            if (!path.startsWith("/api/auth/") && !path.startsWith("/api/auth2/")) {
                 pathItem.readOperations().forEach(operation ->
                         operation.addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH)));
             }
