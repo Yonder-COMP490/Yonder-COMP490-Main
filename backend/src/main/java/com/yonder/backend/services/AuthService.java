@@ -132,3 +132,6 @@ public class AuthService {
 }
 
 /// Blackbox testing of the login/register flow. These classes are used (write down which files are used). Input, output, did it pass or not. Repeat.
+/// 
+/// ctrl + click on the green highlithed takes you to the document that
+//  shows which errors return what numbers.
