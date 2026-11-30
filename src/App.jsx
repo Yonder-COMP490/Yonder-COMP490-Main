@@ -22,7 +22,7 @@ import TripSettings from "./pages/TripSettings";
 import Activities from "./pages/Activities";
 import Housing from "./pages/Housing";
 import Calendar from "./pages/Calendar";
-import Page3 from "./pages/Page3";
+import SignUp from "./pages/SignUp";
 import Maps from "./pages/Maps";
 import Budget from "./pages/Budget";
 import UserInfo from "./pages/UserInfo";
@@ -79,9 +79,7 @@ function TripScopedProviders({ children }) {
   const requestedId = Number(params.get("tripId") || 1);
 
   const tripId =
-    Number.isInteger(requestedId) && requestedId > 0
-      ? requestedId
-      : 1;
+    Number.isInteger(requestedId) && requestedId > 0 ? requestedId : 1;
 
   return (
     <ActivityProvider key={`activity-${tripId}`} tripId={tripId}>
@@ -109,10 +107,7 @@ function AppRoutes() {
         <Route path="/" element={<Home />} />
 
         <Route element={<TripDashboard />}>
-          <Route
-            path="/dashboard"
-            element={<DashboardRedirect />}
-          />
+          <Route path="/dashboard" element={<DashboardRedirect />} />
 
           <Route path="/Calendar" element={<Calendar />} />
           <Route path="/Activities" element={<Activities />} />
@@ -122,13 +117,10 @@ function AppRoutes() {
           <Route path="/TripSettings" element={<TripSettings />} />
           <Route path="/Itinerary" element={<Itinerary />} />
         </Route>
-
-        <Route path="/page3" element={<Page3 />} />
+        {/* Check if we will need it here later on (Tatiana) */}
+        <Route path="/signup" element={<SignUp />} />
         <Route path="/userinfo" element={<UserInfo />} />
-        <Route
-          path="/backend-test"
-          element={<BackendTest />}
-        />
+        <Route path="/backend-test" element={<BackendTest />} />
       </Routes>
 
       <AIAssistant />

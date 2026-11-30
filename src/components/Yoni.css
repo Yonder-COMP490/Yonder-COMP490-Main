@@ -1,0 +1,41 @@
+.yoni-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: yoni-blink 10s infinite;
+}
+
+@keyframes yoni-blink {
+  0%,
+  46%,
+  49%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  47%,
+  48% {
+    transform: scaleY(0.08);
+  }
+}
+
+.yoni-icon {
+  transition: transform 0.2s ease;
+}
+
+.yoni-icon:hover {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yoni-eyes {
+    animation: none;
+  }
+
+  .yoni-icon {
+    transition: none;
+  }
+
+  .yoni-icon:hover {
+    transform: none;
+  }
+}
