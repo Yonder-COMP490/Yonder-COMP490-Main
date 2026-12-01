@@ -1,18 +1,22 @@
-
 .ai-assistant {
   position: fixed;
   bottom: 24px;
   right: 24px;
   z-index: 1000;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .ai-chat {
   position: fixed;
-  bottom: 80px;
+  bottom: 100px;
   right: 24px;
   width: 320px;
   height: 400px;
-  padding: 20px;
+  padding: 12px;
   box-sizing: border-box;
 
   display: flex;
@@ -25,13 +29,23 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   z-index: 1000;
 }
-
-.ai-chat h3 {
-  margin: 0 0 10px;
+.ai-chat-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
-.ai-chat p {
+.ai-chat-welcome h3 {
   margin: 0 0 10px;
+  color: #264235;
+}
+
+.ai-chat-welcome p {
+  margin: 0 0 10px;
+  color: #678475;
 }
 
 .ai-chat-messages {
@@ -42,43 +56,78 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #eef3e9 transparent;
 }
 
 .ai-message {
   padding: 10px 14px;
-  border-radius: 12px;
-  max-width: 80%;
+  border-radius: 16px;
+  max-width: 85%;
   box-sizing: border-box;
   overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+  flex-shrink: 0;
 }
 
 .ai-message.user {
   align-self: flex-end;
+  /* background-color: #cde2b9; */
   background-color: #d6f0eb;
-  color: #222;
+  color: #264235;
+  border-bottom-right-radius: 4px;
 }
 
 .ai-message.assistant {
   align-self: flex-start;
-  background-color: #f0f0f0;
-  color: #222;
+  background-color: #eef3e9;
+  color: #264235;
+  border-bottom-left-radius: 4px;
 }
 
 .ai-chat-input {
   display: flex;
+  align-items: center;
   gap: 8px;
   margin-top: 10px;
   flex-shrink: 0;
+  padding: 6px;
+  border: 1px solid #d5dfd3;
+  border-radius: 14px;
+  background: white;
 }
 
 .ai-chat-input input {
   flex: 1;
   min-width: 0;
-  padding: 10px;
+  padding: 8px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #264235;
 }
 
 .ai-chat-input button {
-  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: #264235;
+  color: white;
   cursor: pointer;
 }
 
+.ai-chat-input:focus-within {
+  border-color: #264235;
+}
+
+.ai-chat-input button:hover {
+  opacity: 0.85;
+}

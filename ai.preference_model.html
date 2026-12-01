@@ -1,0 +1,145 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head><title>Python: module ai.preference_model</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+</head><body bgcolor="#f0f0f8">
+
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="heading">
+<tr bgcolor="#7799ee">
+<td valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial">&nbsp;<br><big><big><strong><a href="ai.html"><font color="#ffffff">ai</font></a>.preference_model</strong></big></big></font></td
+><td align=right valign=bottom
+><font color="#ffffff" face="helvetica, arial"><a href=".">index</a><br><a href="file:/Users/tatianacherbaeva/Yonder-COMP490-Main/ai/preference_model.py">/Users/tatianacherbaeva/Yonder-COMP490-Main/ai/preference_model.py</a></font></td></tr></table>
+    <p><tt>Module&nbsp;Name:&nbsp;AI&nbsp;Preference&nbsp;Recommendation&nbsp;Model<br>
+File:&nbsp;ai/preference_model.py<br>
+Date:&nbsp;November&nbsp;2026<br>
+Programmer:&nbsp;Tatiana&nbsp;Cherbaeva<br>
+&nbsp;<br>
+Description:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Implements&nbsp;user-based&nbsp;collaborative&nbsp;filtering&nbsp;to&nbsp;predict<br>
+&nbsp;&nbsp;&nbsp;&nbsp;user&nbsp;ratings&nbsp;for&nbsp;travel-related&nbsp;place&nbsp;categories.<br>
+&nbsp;<br>
+Important&nbsp;Functions:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#-calculate_distance">calculate_distance</a>(user_a,&nbsp;user_b):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Input:&nbsp;Two&nbsp;pandas&nbsp;Series&nbsp;containing&nbsp;user&nbsp;ratings.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Output:&nbsp;Mean&nbsp;absolute&nbsp;difference&nbsp;between&nbsp;ratings<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;in&nbsp;shared&nbsp;categories,&nbsp;or&nbsp;None&nbsp;if&nbsp;fewer&nbsp;than&nbsp;three<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;categories&nbsp;overlap.<br>
+&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#-predict_rating">predict_rating</a>(test_user,&nbsp;category,&nbsp;k=5):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Input:&nbsp;User&nbsp;ratings,&nbsp;target&nbsp;category,&nbsp;and&nbsp;number<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;of&nbsp;nearest&nbsp;neighbors.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Output:&nbsp;Predicted&nbsp;rating&nbsp;or&nbsp;None&nbsp;if&nbsp;no&nbsp;suitable<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;neighbors&nbsp;are&nbsp;found.<br>
+&nbsp;<br>
+Important&nbsp;Data&nbsp;Structures:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;pandas&nbsp;DataFrame:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Stores&nbsp;ratings&nbsp;for&nbsp;24&nbsp;place&nbsp;categories.<br>
+&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;pandas&nbsp;Series:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Represents&nbsp;individual&nbsp;user&nbsp;ratings&nbsp;and&nbsp;category<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;averages&nbsp;used&nbsp;by&nbsp;the&nbsp;baseline&nbsp;model.<br>
+&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;list&nbsp;of&nbsp;tuples:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Stores&nbsp;reference&nbsp;user&nbsp;indices&nbsp;and&nbsp;rating&nbsp;distances<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;used&nbsp;to&nbsp;identify&nbsp;the&nbsp;nearest&nbsp;neighbors.<br>
+&nbsp;<br>
+Algorithm:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;User-based&nbsp;Collaborative&nbsp;Filtering&nbsp;with&nbsp;K-Nearest<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Neighbors&nbsp;(KNN).<br>
+&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;The&nbsp;model&nbsp;finds&nbsp;similar&nbsp;users&nbsp;by&nbsp;comparing&nbsp;ratings<br>
+&nbsp;&nbsp;&nbsp;&nbsp;in&nbsp;shared&nbsp;categories.&nbsp;It&nbsp;predicts&nbsp;missing&nbsp;ratings<br>
+&nbsp;&nbsp;&nbsp;&nbsp;using&nbsp;the&nbsp;average&nbsp;ratings&nbsp;of&nbsp;the&nbsp;nearest&nbsp;neighbors.<br>
+&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;This&nbsp;approach&nbsp;was&nbsp;selected&nbsp;because&nbsp;it&nbsp;uses&nbsp;existing<br>
+&nbsp;&nbsp;&nbsp;&nbsp;user&nbsp;preference&nbsp;data&nbsp;and&nbsp;does&nbsp;not&nbsp;require&nbsp;labeled<br>
+&nbsp;&nbsp;&nbsp;&nbsp;recommendation&nbsp;outcomes.</tt></p>
+<p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#aa55cc">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial"><big><strong>Modules</strong></big></font></td></tr>
+    
+<tr><td bgcolor="#aa55cc"><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</tt></td><td>&nbsp;</td>
+<td width="100%"><table width="100%" summary="list"><tr><td width="25%" valign=top><a href="pandas.html">pandas</a><br>
+</td><td width="25%" valign=top></td><td width="25%" valign=top></td><td width="25%" valign=top></td></tr></table></td></tr></table><p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#eeaa77">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial"><big><strong>Functions</strong></big></font></td></tr>
+    
+<tr><td bgcolor="#eeaa77"><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</tt></td><td>&nbsp;</td>
+<td width="100%"><dl><dt><a name="-calculate_distance"><strong>calculate_distance</strong></a>(user_a, user_b)</dt><dd><tt>Calculate&nbsp;mean&nbsp;absolute&nbsp;rating&nbsp;difference&nbsp;on&nbsp;shared&nbsp;categories.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;user_a&nbsp;(pd.Series):&nbsp;Ratings&nbsp;for&nbsp;the&nbsp;first&nbsp;user.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;user_b&nbsp;(pd.Series):&nbsp;Ratings&nbsp;for&nbsp;the&nbsp;second&nbsp;user.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;float&nbsp;or&nbsp;None:&nbsp;Average&nbsp;absolute&nbsp;difference,&nbsp;or&nbsp;None&nbsp;when&nbsp;fewer<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;than&nbsp;three&nbsp;categories&nbsp;have&nbsp;ratings&nbsp;from&nbsp;both&nbsp;users.</tt></dd></dl>
+ <dl><dt><a name="-evaluate_baseline"><strong>evaluate_baseline</strong></a>()</dt><dd><tt>Evaluate&nbsp;mean-category&nbsp;baseline&nbsp;predictions&nbsp;on&nbsp;complete&nbsp;test&nbsp;users.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dict:&nbsp;MAE&nbsp;and&nbsp;number&nbsp;of&nbsp;predictions.</tt></dd></dl>
+ <dl><dt><a name="-evaluate_collaborative_filtering"><strong>evaluate_collaborative_filtering</strong></a>(k=5)</dt><dd><tt>Evaluate&nbsp;CF&nbsp;by&nbsp;hiding&nbsp;each&nbsp;rating&nbsp;in&nbsp;otherwise&nbsp;complete&nbsp;profiles.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;k&nbsp;(int):&nbsp;Maximum&nbsp;number&nbsp;of&nbsp;neighbors;&nbsp;defaults&nbsp;to&nbsp;5.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dict:&nbsp;MAE&nbsp;and&nbsp;number&nbsp;of&nbsp;successful&nbsp;predictions.</tt></dd></dl>
+ <dl><dt><a name="-evaluate_sparse_references"><strong>evaluate_sparse_references</strong></a>(num_known=5, seed=100)</dt><dd><tt>Evaluate&nbsp;CF&nbsp;with&nbsp;a&nbsp;limited&nbsp;number&nbsp;of&nbsp;randomly&nbsp;known&nbsp;categories.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;num_known&nbsp;(int):&nbsp;Number&nbsp;of&nbsp;known&nbsp;categories&nbsp;for&nbsp;each&nbsp;test&nbsp;user.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;seed&nbsp;(int):&nbsp;Base&nbsp;random&nbsp;seed&nbsp;used&nbsp;for&nbsp;reproducible&nbsp;selections.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dict:&nbsp;MAE,&nbsp;test&nbsp;user&nbsp;count,&nbsp;total&nbsp;possible&nbsp;and&nbsp;successful<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;predictions,&nbsp;and&nbsp;prediction&nbsp;coverage&nbsp;percentage.</tt></dd></dl>
+ <dl><dt><a name="-predict_rating"><strong>predict_rating</strong></a>(test_user, category, k=5)</dt><dd><tt>Predict&nbsp;a&nbsp;category&nbsp;rating&nbsp;from&nbsp;the&nbsp;k&nbsp;closest&nbsp;reference&nbsp;users.<br>
+&nbsp;<br>
+The&nbsp;target&nbsp;category&nbsp;is&nbsp;hidden&nbsp;before&nbsp;comparing&nbsp;user&nbsp;profiles.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;test_user&nbsp;(pd.Series):&nbsp;Known&nbsp;ratings&nbsp;for&nbsp;the&nbsp;target&nbsp;user.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;category&nbsp;(str):&nbsp;Category&nbsp;whose&nbsp;rating&nbsp;should&nbsp;be&nbsp;predicted.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;k&nbsp;(int):&nbsp;Maximum&nbsp;number&nbsp;of&nbsp;nearest&nbsp;neighbors;&nbsp;defaults&nbsp;to&nbsp;5.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;float&nbsp;or&nbsp;None:&nbsp;Average&nbsp;neighbor&nbsp;rating,&nbsp;or&nbsp;None&nbsp;if&nbsp;no&nbsp;eligible<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reference&nbsp;users&nbsp;are&nbsp;found.</tt></dd></dl>
+</td></tr></table><p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#55aa55">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial"><big><strong>Data</strong></big></font></td></tr>
+    
+<tr><td bgcolor="#55aa55"><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</tt></td><td>&nbsp;</td>
+<td width="100%"><strong>baseline_ratings</strong> = churches          1.759188
+resorts           2.5....156206
+gardens           1.948446
+dtype: float64<br>
+<strong>complete_mask</strong> = 0       False
+1       False
+2       False
+3     ...    False
+5455    False
+Length: 5456, dtype: bool<br>
+<strong>data</strong> =         user_id  churches  resorts  beaches  ......5.0        5.0     1.17
+
+[5456 rows x 25 columns]<br>
+<strong>ratings</strong> =       churches  resorts  beaches  parks  ...  ca...5.0        5.0     1.17
+
+[5456 rows x 24 columns]<br>
+<strong>reference_users</strong> =       churches  resorts  beaches  parks  ...  ca...5.0        5.0     1.17
+
+[5327 rows x 24 columns]<br>
+<strong>test_users</strong> =       churches  resorts  beaches  parks  ...  ca...2.35       2.33     2.30
+
+[129 rows x 24 columns]<br>
+<strong>valid_ratings</strong> =       churches  resorts  beaches  parks  ...  ca...5.0        5.0     1.17
+
+[5456 rows x 24 columns]</td></tr></table>
+</body></html>

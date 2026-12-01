@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import CreateTripForm from "../components/CreateTripForm";
@@ -156,9 +155,7 @@ function Home() {
         }
       } catch (error) {
         if (!cancelled) {
-          setTripError(
-            "Unable to load trips. Check the backend connection."
-          );
+          setTripError("Unable to load trips. Check the backend connection.");
         }
 
         console.error("Could not load trips:", error);
@@ -222,6 +219,8 @@ function Home() {
             </a>
             <a href="#my-trips">My trips</a>
             <a href="#inspiration">Explore</a>
+            {/* SignUp temporary added by Tatiana */}
+            <a href="/signup">Sign Up</a>
           </nav>
 
           <div className="home-account">
@@ -309,20 +308,11 @@ function Home() {
                         <span aria-hidden="true">↗</span>
                       </div>
 
-                      <p>
-                        {formatTripDates(
-                          trip.startDate,
-                          trip.endDate
-                        )}
-                      </p>
+                      <p>{formatTripDates(trip.startDate, trip.endDate)}</p>
 
                       <div className="home-trip-details">
-                        <span>
-                          {trip.activities?.length ?? 0} activities
-                        </span>
-                        <span>
-                          {trip.housingBookings?.length ?? 0} stays
-                        </span>
+                        <span>{trip.activities?.length ?? 0} activities</span>
+                        <span>{trip.housingBookings?.length ?? 0} stays</span>
                       </div>
                     </div>
                   </Link>
@@ -338,20 +328,15 @@ function Home() {
 
                   <h3>Plan a new trip</h3>
 
-                  <p>
-                    Every great adventure starts with a little idea.
-                  </p>
+                  <p>Every great adventure starts with a little idea.</p>
 
-                  <span className="home-coming-soon">
-                    Start planning
-                  </span>
+                  <span className="home-coming-soon">Start planning</span>
                 </button>
               </div>
 
               {trips.length === 0 && !tripError && (
                 <p className="home-empty">
-                  You don't have any trips yet. Create your first
-                  adventure!
+                  You don't have any trips yet. Create your first adventure!
                 </p>
               )}
             </>
@@ -374,10 +359,7 @@ function Home() {
 
           <div className="home-inspiration-grid">
             {suggestions.map((destination) => (
-              <article
-                key={destination.id}
-                className="home-destination-card"
-              >
+              <article key={destination.id} className="home-destination-card">
                 <div className="home-destination-image">
                   <img
                     src={destination.image}
