@@ -25,12 +25,12 @@ The Spring Boot Maven project is the `backend/` folder containing this README an
 
 ## Java 25 setup for local terminal use
 
-When running Maven from PowerShell, make sure the shell is using Java 25 instead of an older JDK. The project targets Java 21+ and the installed local JDK is Eclipse Temurin 25. If `JAVA_HOME` still points to an older Java installation, Maven can fail with a release-version mismatch.
+When running Maven from PowerShell, make sure the shell is using Java 25 instead of an older JDK. The projects target Java 25 and the installed local JDK is Eclipse Temurin 25. If `JAVA_HOME` still points to an older Java installation, Maven can fail with a release-version mismatch.
 
 Set the environment for the current terminal session before running any `mvn` or `./mvnw.cmd` commands:
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot"
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 
@@ -55,9 +55,11 @@ Create a `backend/.env` file with your local database credentials. This file is 
 DB_URL=jdbc:postgresql://localhost:5432/yonder
 DB_USER=postgres
 DB_PASSWORD=your_local_password
+JWT_ENABLED=true
+JWT_SECRET_KEY=your_base64_encoded_random_secret
 ```
 
-The backend loads these values at startup and configures Spring's datasource. You can also supply `DB_URL`, `DB_USER`, and `DB_PASSWORD` as environment variables instead of using a `.env` file.
+Generate a fresh Base64-encoded JWT secret with at least 32 random bytes; do not use the example text above as the actual key. Keep the `.env` file private and do not commit it. JWT is disabled by default; setting `JWT_ENABLED=true` enables it. The backend loads `DB_` and `JWT_` values from `.env` at startup. These can also be supplied as environment variables.
 
 ## Initialize the database
 
@@ -91,3 +93,7 @@ In another terminal run: npm.cmd run dev
 
 
 SELECT current_database(), inet_server_addr(); --> run in the SQL query in the PostgreSQL extention query editor to verify connection to online database if needed.
+
+
+------------
+In case of 
