@@ -1,8 +1,9 @@
 
-/* =========================================================
-   Main sidebar layout
-   ========================================================= */
+:root {
+  --hour-height: 54px;
+}
 
+/* Main sidebar layout */
 .itinerary-sidebar {
   display: flex;
   flex-direction: column;
@@ -13,10 +14,7 @@
   box-sizing: border-box;
 }
 
-/* =========================================================
-   Header and day navigation
-   ========================================================= */
-
+/* Header and day navigation */
 .itinerary-header {
   display: flex;
   flex-wrap: wrap;
@@ -50,8 +48,6 @@
   text-align: center;
 }
 
-/* Expand button */
-
 .itinerary-header .itinerary-expand-button {
   flex: 0 0 auto;
   width: auto;
@@ -70,27 +66,20 @@
   background: #f3f4f6;
 }
 
-/* =========================================================
-   Current trip section
-   ========================================================= */
-
+/* Current trip section */
 .itinerary-section-indicator {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 8px;
-
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-
   margin: 2px 0 0;
   padding: 8px 10px;
-
   border: 1px solid #e5e7eb;
   border-left: 4px solid #6C8EBF;
   border-radius: 5px;
-
   background: #f9fafb;
   font-size: 0.85rem;
 }
@@ -141,10 +130,7 @@
   cursor: not-allowed;
 }
 
-/* =========================================================
-   Section editor
-   ========================================================= */
-
+/* Section editor */
 .itinerary-section-editor {
   display: flex;
   flex: 1;
@@ -205,10 +191,7 @@
   font-size: 0.75rem;
 }
 
-/* =========================================================
-   Error and loading messages
-   ========================================================= */
-
+/* Error/loading */
 .itinerary-drop-error {
   flex: 0 0 auto;
   color: #b42318;
@@ -225,10 +208,7 @@
   font-size: 0.85rem;
 }
 
-/* =========================================================
-   Scrollable timeline
-   ========================================================= */
-
+/* Scrollable timeline */
 .itinerary-timeline-scroll {
   flex: 1 1 0;
   min-height: 0;
@@ -241,13 +221,10 @@
   display: flex;
   position: relative;
   width: 100%;
-  min-height: calc(24 * 72px);
+  min-height: calc(24 * var(--hour-height));
 }
 
-/* =========================================================
-   Hour labels
-   ========================================================= */
-
+/* Hour labels */
 .itinerary-hour-labels {
   flex: 0 0 48px;
   width: 48px;
@@ -255,26 +232,24 @@
 
 .itinerary-hour-label {
   box-sizing: border-box;
-  height: 72px;
-  padding: 0 5px;
+  height: var(--hour-height);
+  padding: 0 4px;
   border-top: 1px solid #ddd;
   color: #666;
-  font-size: 0.75rem;
+  font-size: 0.58rem;
+  line-height: calc(var(--hour-height) - 1px);
   text-align: right;
-  position: relative;
-  top: -8px;
+  white-space: nowrap;
 }
 
-/* =========================================================
-   Timeline event area
-   ========================================================= */
-
+/* Timeline event area */
 .itinerary-event-area {
   position: relative;
   flex: 1;
   min-width: 0;
-  height: calc(24 * 72px);
+  height: calc(24 * var(--hour-height));
   border-left: 1px solid #ddd;
+  overflow: visible;
 }
 
 .itinerary-hour-line {
@@ -286,25 +261,22 @@
   pointer-events: none;
 }
 
-/* =========================================================
-   Events
-   ========================================================= */
-
+/* Events */
 .itinerary-event {
   position: absolute;
   box-sizing: border-box;
   z-index: 1;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px 8px;
+  gap: 3px;
+  padding: 3px 5px;
   border: 1px solid #a8c5ef;
-  border-left: 4px solid #5085d4;
-  border-radius: 6px;
+  border-left: 3px solid #5085d4;
+  border-radius: 5px;
   background: #e5efff;
   color: #214879;
-  font-size: 0.78rem;
+  font-size: 0.7rem;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
 
@@ -313,23 +285,19 @@
 }
 
 .itinerary-event span {
-  font-size: 0.72rem;
+  font-size: 0.65rem;
 }
 
 /* Housing events */
-
 .itinerary-event-checkin,
 .itinerary-event-checkout {
   border-color: #a6d5b3;
-  border-left: 4px solid #41945b;
+  border-left: 3px solid #41945b;
   background: #e1f4e6;
   color: #245b34;
 }
 
-/* =========================================================
-   Moving activities
-   ========================================================= */
-
+/* Activity movement */
 .itinerary-event-activity {
   cursor: grab;
   touch-action: none;
@@ -346,36 +314,130 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
+/* Event title and time */
+.itinerary-event-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.itinerary-event-content strong {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.itinerary-event-content span {
+  display: block;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Short events place their time to the right of the title. */
+.itinerary-event-compact .itinerary-event-content {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.itinerary-event-compact .itinerary-event-content strong {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.itinerary-event-compact .itinerary-event-content span {
+  flex: 0 0 auto;
+  font-size: 0.58rem;
+  white-space: nowrap;
+}
+
+/* Expanded event */
+.itinerary-event-expanded {
+  z-index: 20;
+  width: min(320px, calc(100vw - 100px)) !important;
+  height: auto !important;
+  min-height: 48px;
+  overflow: visible;
+  padding: 7px 9px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+  cursor: default;
+}
+
+.itinerary-event-expanded .itinerary-event-content {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  overflow: visible;
+  white-space: normal;
+}
+
+.itinerary-event-expanded .itinerary-event-content strong {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.itinerary-event-expanded .itinerary-event-content span {
+  white-space: normal;
+  font-size: 0.68rem;
+}
+
+.itinerary-event-expanded.itinerary-event-activity {
+  cursor: default;
+}
+
+/* Fixed-date toggle */
 .itinerary-fixed-date-toggle {
-  position: absolute;
-  bottom: 5px;
-  right: 7px;
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  margin-top: 4px;
+  font-size: 0.65rem;
   color: inherit;
   cursor: pointer;
   z-index: 5;
   user-select: none;
 }
 
+/* Keep the fixed-date control accessible without crowding compact events. */
+.itinerary-event-compact:not(.itinerary-event-expanded)
+  .itinerary-fixed-date-toggle {
+  display: none;
+}
+
 .itinerary-fixed-date-toggle input {
   margin: 0;
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   cursor: pointer;
 }
 
-/* =========================================================
-   Resize handles
-   ========================================================= */
-
+/* Resize handles */
 .itinerary-resize-handle {
   position: absolute;
   left: 0;
   right: 0;
-  height: 8px;
+  height: 6px;
   z-index: 2;
   cursor: ns-resize;
   touch-action: none;
@@ -393,10 +455,7 @@
   background: rgba(33, 72, 121, 0.2);
 }
 
-/* =========================================================
-   Unscheduled activities
-   ========================================================= */
-
+/* Unscheduled activities */
 .itinerary-unscheduled {
   flex: 0 0 auto;
   max-height: 180px;
@@ -431,10 +490,7 @@
   font-size: 0.85rem;
 }
 
-/* =========================================================
-   Smaller screens
-   ========================================================= */
-
+/* Smaller screens */
 @media (max-width: 600px) {
   .itinerary-hour-labels {
     flex-basis: 42px;
@@ -442,12 +498,12 @@
   }
 
   .itinerary-event {
-    padding: 4px 5px;
-    font-size: 0.7rem;
+    padding: 3px 4px;
+    font-size: 0.65rem;
   }
 
-  .itinerary-event span {
-    font-size: 0.65rem;
+  .itinerary-event-content span {
+    font-size: 0.58rem;
   }
 
   .itinerary-header {
