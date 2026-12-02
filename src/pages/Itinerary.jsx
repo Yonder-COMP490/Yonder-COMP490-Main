@@ -1,23 +1,15 @@
-
-/**
- * Component name: Itinerary
- * Date: 11/05/2026
- * Programmer: Ryan Sommerhauser
- * Description: Displays a seven-day itinerary with scheduled activities and
- * housing events. Supports dragging activities between dates, moving them
- * along the timeline, and resizing their scheduled durations.
- */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useActivities } from "../components/ActivityContext";
 import { useHousing } from "../components/HousingContext";
 import "./Itinerary.css";
 
-const HOUR_HEIGHT = 72;
+const HOUR_HEIGHT = 54;
 const MINUTE_HEIGHT = HOUR_HEIGHT / 60;
 const MAX_START_MINUTES = 22 * 60 + 45;
 const MAX_TIME_MINUTES = 23 * 60 + 45;
 const DAY_COUNT = 7;
+const COMPACT_EVENT_HEIGHT = 42;
 
 /**
  * Adds a specified number of days to a date string.
@@ -38,13 +30,11 @@ function addDays(dateString, amount) {
 }
 
 /**
- * Formats a date string for display using the specified date options.
+ * Formats a date string for display.
  *
  * @param {string} dateString - The date in YYYY-MM-DD format.
  * @param {Object} [options={}] - Optional formatting settings.
- * @param {string} [options.weekday] - The weekday format.
- * @param {string} [options.month] - The month format.
- * @returns {string} The formatted date, or an empty string if no date is provided.
+ * @returns {string} The formatted date.
  */
 function formatDate(dateString, options = {}) {
   if (!dateString) return "";
@@ -59,10 +49,10 @@ function formatDate(dateString, options = {}) {
 }
 
 /**
- * Converts a time string into the number of minutes since midnight.
+ * Converts a time string into minutes since midnight.
  *
  * @param {string} time - The time in HH:mm format.
- * @returns {?number} The number of minutes, or null if the time is invalid.
+ * @returns {?number} The number of minutes, or null if invalid.
  */
 function timeToMinutes(time) {
   if (!time) return null;
@@ -77,10 +67,10 @@ function timeToMinutes(time) {
 }
 
 /**
- * Converts minutes since midnight into a time string rounded to the nearest
- * 15-minute interval and constrained to the allowed timeline range.
+ * Converts minutes since midnight into a time string rounded to the
+ * nearest 15-minute interval.
  *
- * @param {number} minutes - The number of minutes since midnight.
+ * @param {number} minutes - Minutes since midnight.
  * @returns {string} The resulting time in HH:mm format.
  */
 function minutesToTime(minutes) {
@@ -98,8 +88,8 @@ function minutesToTime(minutes) {
 /**
  * Converts minutes since midnight into a readable 12-hour time.
  *
- * @param {number} minutes - The number of minutes since midnight.
- * @returns {string} The formatted time with an AM or PM suffix.
+ * @param {number} minutes - Minutes since midnight.
+ * @returns {string} The formatted time.
  */
 function formatTime(minutes) {
   const hours = Math.floor(minutes / 60);
@@ -111,12 +101,10 @@ function formatTime(minutes) {
 }
 
 /**
- * Determines an activity's ending time. Uses its supplied end time when valid,
- * otherwise defaults to one hour after its start time.
+ * Determines an activity's ending time.
  *
  * @param {Object} activity - The activity to evaluate.
- * @returns {?number} The ending time in minutes since midnight, or null if
- * the activity has no valid start time.
+ * @returns {?number} The ending time in minutes, or null if invalid.
  */
 function getActivityEnd(activity) {
   const start = timeToMinutes(activity.startTime);
@@ -136,7 +124,7 @@ function getActivityEnd(activity) {
  *
  * @param {Array<Object>} activities - The activities to filter.
  * @param {string} date - The date to retrieve activities for.
- * @returns {Array<Object>} The activity events with their titles and times.
+ * @returns {Array<Object>} The matching activity events.
  */
 function getActivityEvents(activities, date) {
   return activities
@@ -146,28 +134,22 @@ function getActivityEvents(activities, date) {
         activity.date === date &&
         timeToMinutes(activity.startTime) !== null
     )
-    .map((activity) => {
-      const start = timeToMinutes(activity.startTime);
-      const end = getActivityEnd(activity);
-
-      return {
-        id: `activity-${activity.id}`,
-        type: "activity",
-        activity,
-        title: activity.description?.name || "Untitled activity",
-        start,
-        end,
-      };
-    });
+    .map((activity) => ({
+      id: `activity-${activity.id}`,
+      type: "activity",
+      activity,
+      title: activity.description?.name || "Untitled activity",
+      start: timeToMinutes(activity.startTime),
+      end: getActivityEnd(activity),
+    }));
 }
 
 /**
- * Creates timeline events for housing check-ins and check-outs occurring
- * on a specific date.
+ * Creates timeline events for housing check-ins and check-outs.
  *
- * @param {Array<Object>} housing - The housing bookings to evaluate.
+ * @param {Array<Object>} housing - The housing bookings.
  * @param {string} date - The date to retrieve housing events for.
- * @returns {Array<Object>} The matching check-in and check-out events.
+ * @returns {Array<Object>} The matching housing events.
  */
 function getHousingEvents(housing, date) {
   const events = [];
@@ -207,11 +189,10 @@ function getHousingEvents(housing, date) {
 }
 
 /**
- * Assigns horizontal lanes to timeline events so overlapping events can be
- * displayed side by side.
+ * Assigns horizontal lanes to overlapping timeline events.
  *
- * @param {Array<Object>} events - The timeline events to arrange.
- * @returns {Array<Object>} The sorted events with lane and laneCount properties.
+ * @param {Array<Object>} events - The timeline events.
+ * @returns {Array<Object>} Sorted events with lane information.
  */
 function assignLanes(events) {
   const sorted = [...events].sort((a, b) => a.start - b.start);
@@ -247,9 +228,7 @@ function assignLanes(events) {
 }
 
 /**
- * Component name: HourLabels
- * Description: Renders the hourly labels displayed alongside the weekly
- * itinerary timeline.
+ * Renders the hourly labels alongside the weekly timeline.
  *
  * @returns {JSX.Element} The hourly timeline labels.
  */
@@ -266,10 +245,8 @@ function HourLabels() {
 }
 
 /**
- * Component name: Itinerary
- * Description: Displays a seven-day scheduling grid using the selected trip
- * date, activities, and housing bookings. Handles activity dragging,
- * repositioning, resizing, and adding activities to the itinerary.
+ * Displays a seven-day scheduling grid with activities and housing bookings.
+ * Supports activity dragging, repositioning, resizing, and adding activities.
  *
  * @returns {JSX.Element} The expanded weekly itinerary.
  */
@@ -285,7 +262,6 @@ export default function Itinerary() {
 
   const { housing } = useHousing();
 
-  // Ignore null entries in API data.
   const validActivities = Array.isArray(activities)
     ? activities.filter((activity) => activity != null)
     : [];
@@ -300,6 +276,7 @@ export default function Itinerary() {
 
   const [dragPreview, setDragPreview] = useState(null);
   const [dropError, setDropError] = useState("");
+  const [expandedEventId, setExpandedEventId] = useState(null);
 
   const scrollRef = useRef(null);
   const dayAreaRefs = useRef({});
@@ -325,28 +302,53 @@ export default function Itinerary() {
     }
   }, []);
 
+  // Remove pointer listeners if the component is unmounted mid-drag.
+  useEffect(() => {
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
+    };
+  }, []);
+
   /**
-   * Shifts the displayed seven-day window and updates the selected date
-   * by the same number of days.
+   * Shifts the displayed seven-day window and selected date.
    *
-   * @param {number} amount - The number of days to shift the window.
+   * @param {number} amount - The number of days to shift.
    */
   function shiftWindow(amount) {
     const nextStart = addDays(windowStart, amount);
 
     setWindowStart(nextStart);
     selectDate(addDays(selectedDate, amount));
+    setExpandedEventId(null);
   }
 
+  /**
+   * Selects a date from the date header.
+   *
+   * @param {string} date - The selected date.
+   */
   function chooseDate(date) {
     selectDate(date);
   }
 
   /**
-   * Retrieves and arranges all activity and housing events for a specific date.
+   * Toggles the expanded text for a timeline event.
+   *
+   * @param {string} eventId - The event to expand or collapse.
+   */
+  function toggleExpandedEvent(eventId) {
+    setExpandedEventId((current) =>
+      current === eventId ? null : eventId
+    );
+  }
+
+  /**
+   * Retrieves and arranges all events for a specific date.
    *
    * @param {string} date - The date to retrieve events for.
-   * @returns {Array<Object>} The sorted timeline events with assigned lanes.
+   * @returns {Array<Object>} The sorted timeline events.
    */
   function getEventsForDate(date) {
     return assignLanes([
@@ -357,15 +359,15 @@ export default function Itinerary() {
 
   /**
    * Calculates the positioning and dimensions of a timeline event.
-   * Uses preview times when the event is being dragged or resized.
    *
-   * @param {Object} event - The timeline event to position.
+   * @param {Object} event - The timeline event.
    * @param {?Object} preview - Optional temporary timing information.
-   * @returns {Object} CSS positioning and sizing properties for the event.
+   * @returns {Object} CSS positioning and sizing properties.
    */
   function getEventStyle(event, preview) {
     const start = preview?.start ?? event.start;
     const end = preview?.end ?? event.end;
+
     const top = start * MINUTE_HEIGHT;
     const height = Math.max((end - start) * MINUTE_HEIGHT, 24);
     const width = 100 / event.laneCount;
@@ -380,12 +382,11 @@ export default function Itinerary() {
   }
 
   /**
-   * Initializes an activity drag or resize operation and registers the
-   * necessary pointer event listeners.
+   * Initializes an activity drag or resize operation.
    *
-   * @param {React.PointerEvent} pointerEvent - The pointer event that started the operation.
-   * @param {Object} activity - The activity being moved or resized.
-   * @param {string} [mode="move"] - The operation mode: move, resize-start, or resize-end.
+   * @param {React.PointerEvent} pointerEvent - The initiating pointer event.
+   * @param {Object} activity - The activity being changed.
+   * @param {string} [mode="move"] - The operation mode.
    */
   function startActivityDrag(pointerEvent, activity, mode = "move") {
     if (pointerEvent.button !== 0) return;
@@ -411,6 +412,8 @@ export default function Itinerary() {
       changed: false,
     };
 
+    setExpandedEventId(null);
+
     setDragPreview({
       activityId: activity.id,
       date: activity.date,
@@ -424,9 +427,7 @@ export default function Itinerary() {
   }
 
   /**
-   * Updates the temporary activity schedule while the pointer moves.
-   * Calculates the new start and end times based on the pointer's vertical
-   * movement and the current drag mode.
+   * Updates the temporary activity schedule while dragging or resizing.
    *
    * @param {PointerEvent} pointerEvent - The pointer movement event.
    */
@@ -488,14 +489,16 @@ export default function Itinerary() {
   }
 
   /**
-   * Determines which day column an activity was dropped into by checking
-   * the pointer position against the visible day areas.
+   * Determines the destination day using the pointer's horizontal position.
+   * Vertical position is deliberately ignored.
    *
    * @param {PointerEvent} pointerEvent - The pointer release event.
-   * @param {string} fallbackDate - The original activity date if no column matches.
-   * @returns {string} The date corresponding to the drop location.
+   * @param {string} fallbackDate - The original activity date.
+   * @returns {string} The destination date.
    */
   function getDropDate(pointerEvent, fallbackDate) {
+    const pointerX = pointerEvent.clientX;
+
     for (const date of dates) {
       const element = dayAreaRefs.current[date];
 
@@ -503,12 +506,7 @@ export default function Itinerary() {
 
       const rect = element.getBoundingClientRect();
 
-      if (
-        pointerEvent.clientX >= rect.left &&
-        pointerEvent.clientX <= rect.right &&
-        pointerEvent.clientY >= rect.top &&
-        pointerEvent.clientY <= rect.bottom
-      ) {
+      if (pointerX >= rect.left && pointerX < rect.right) {
         return date;
       }
     }
@@ -517,8 +515,7 @@ export default function Itinerary() {
   }
 
   /**
-   * Completes an activity drag or resize operation and saves the updated
-   * schedule through the activity context.
+   * Completes an activity drag or resize and saves the updated schedule.
    *
    * @param {PointerEvent} pointerEvent - The pointer release event.
    * @returns {Promise<void>}
@@ -532,7 +529,11 @@ export default function Itinerary() {
         ? getDropDate(pointerEvent, drag.sourceDate)
         : drag.sourceDate;
 
-    if (drag.changed) {
+    // A date change counts as a schedule change, even if the time is unchanged.
+    const scheduleChanged =
+      drag.changed || targetDate !== drag.sourceDate;
+
+    if (scheduleChanged) {
       try {
         await moveActivity(
           drag.activity.id,
@@ -550,13 +551,15 @@ export default function Itinerary() {
     clearDrag();
   }
 
+  /**
+   * Cancels the current drag operation.
+   */
   function handlePointerCancel() {
     clearDrag();
   }
 
   /**
-   * Resets the current drag operation, removes the drag preview, and unregisters
-   * the pointer event listeners.
+   * Resets the drag operation and removes its event listeners.
    */
   function clearDrag() {
     dragRef.current = null;
@@ -568,7 +571,7 @@ export default function Itinerary() {
   }
 
   /**
-   * Allows activities to be dropped into a timeline day column.
+   * Allows activities to be dropped into a timeline day.
    *
    * @param {React.DragEvent<HTMLDivElement>} event - The drag-over event.
    */
@@ -578,12 +581,10 @@ export default function Itinerary() {
   }
 
   /**
-   * Handles dropping an activity from another component onto a timeline day.
-   * Calculates its starting time from the drop position, assigns a default
-   * one-hour duration, and saves the updated activity.
+   * Handles dropping an activity from another component onto a day.
    *
    * @param {React.DragEvent<HTMLDivElement>} event - The drop event.
-   * @param {string} date - The date of the timeline column receiving the activity.
+   * @param {string} date - The destination date.
    * @returns {Promise<void>}
    */
   async function handleDrop(event, date) {
@@ -632,25 +633,6 @@ export default function Itinerary() {
 
   return (
     <div className="expanded-itinerary">
-      <div className="expanded-itinerary-header">
-        <div>
-          <h1>Itinerary</h1>
-          <p>
-            {formatDate(dates[0], { weekday: "short" })} –{" "}
-            {formatDate(dates[6], { weekday: "short" })}
-          </p>
-        </div>
-
-        <div className="itinerary-day-navigation">
-          <button type="button" onClick={() => shiftWindow(-1)}>
-            Previous Day
-          </button>
-          <button type="button" onClick={() => shiftWindow(1)}>
-            Next Day
-          </button>
-        </div>
-      </div>
-
       {dropError && (
         <p className="expanded-itinerary-error">{dropError}</p>
       )}
@@ -659,12 +641,32 @@ export default function Itinerary() {
         <p className="expanded-itinerary-error">{error}</p>
       )}
 
-      {loading && <p>Loading activities...</p>}
+      {loading && <p className="itinerary-loading">Loading activities...</p>}
 
       <div className="week-scroll" ref={scrollRef}>
         <div className="week-grid">
           <div className="week-header-row">
-            <div className="week-header-spacer" />
+            <div className="week-header-spacer">
+              <button
+                type="button"
+                className="itinerary-nav-button"
+                onClick={() => shiftWindow(-1)}
+                aria-label="Previous week"
+                title="Previous week"
+              >
+                &#8249;
+              </button>
+
+              <button
+                type="button"
+                className="itinerary-nav-button"
+                onClick={() => shiftWindow(1)}
+                aria-label="Next week"
+                title="Next week"
+              >
+                &#8250;
+              </button>
+            </div>
 
             {dates.map((date) => (
               <button
@@ -674,13 +676,12 @@ export default function Itinerary() {
                   date === selectedDate ? "selected" : ""
                 }`}
                 onClick={() => chooseDate(date)}
+                title={formatDate(date, {
+                  weekday: "long",
+                  month: "long",
+                })}
               >
-                <strong>
-                  {formatDate(date, { weekday: "short" })}
-                </strong>
-                <span>
-                  {formatDate(date, { month: "short" })}
-                </span>
+                {formatDate(date)}
               </button>
             ))}
           </div>
@@ -728,11 +729,29 @@ export default function Itinerary() {
                           ? "week-event-activity"
                           : "week-event-housing";
 
+                      const displayedStart =
+                        preview?.start ?? event.start;
+
+                      const displayedEnd =
+                        preview?.end ?? event.end;
+
+                      const eventHeight =
+                        (displayedEnd - displayedStart) * MINUTE_HEIGHT;
+
+                      const compactEvent =
+                        eventHeight < COMPACT_EVENT_HEIGHT;
+
+                      const isExpanded = expandedEventId === event.id;
+
                       return (
                         <div
                           key={event.id}
                           className={`week-event ${eventClass} ${
+                            compactEvent ? "week-event-compact" : ""
+                          } ${
                             preview ? "week-event-dragging" : ""
+                          } ${
+                            isExpanded ? "week-event-text-expanded" : ""
                           }`}
                           style={getEventStyle(event, preview)}
                           onPointerDown={
@@ -772,11 +791,55 @@ export default function Itinerary() {
                             </>
                           )}
 
-                          <strong>{event.title}</strong>
+                          <strong
+                            className="week-event-title"
+                            role="button"
+                            tabIndex={0}
+                            aria-expanded={isExpanded}
+                            onPointerDown={(pointerEvent) =>
+                              pointerEvent.stopPropagation()
+                            }
+                            onClick={(clickEvent) => {
+                              clickEvent.stopPropagation();
+                              toggleExpandedEvent(event.id);
+                            }}
+                            onKeyDown={(keyEvent) => {
+                              if (
+                                keyEvent.key === "Enter" ||
+                                keyEvent.key === " "
+                              ) {
+                                keyEvent.preventDefault();
+                                toggleExpandedEvent(event.id);
+                              }
+                            }}
+                          >
+                            {event.title}
+                          </strong>
 
-                          <span>
-                            {formatTime(preview?.start ?? event.start)} –{" "}
-                            {formatTime(preview?.end ?? event.end)}
+                          <span
+                            className="week-event-time"
+                            role="button"
+                            tabIndex={0}
+                            aria-expanded={isExpanded}
+                            onPointerDown={(pointerEvent) =>
+                              pointerEvent.stopPropagation()
+                            }
+                            onClick={(clickEvent) => {
+                              clickEvent.stopPropagation();
+                              toggleExpandedEvent(event.id);
+                            }}
+                            onKeyDown={(keyEvent) => {
+                              if (
+                                keyEvent.key === "Enter" ||
+                                keyEvent.key === " "
+                              ) {
+                                keyEvent.preventDefault();
+                                toggleExpandedEvent(event.id);
+                              }
+                            }}
+                          >
+                            {formatTime(displayedStart)} –{" "}
+                            {formatTime(displayedEnd)}
                           </span>
                         </div>
                       );
