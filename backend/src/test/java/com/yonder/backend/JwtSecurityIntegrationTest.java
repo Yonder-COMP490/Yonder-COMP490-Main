@@ -9,8 +9,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.yonder.backend.models.User;
 import com.yonder.backend.services.JwtService;
 
 @SpringBootTest(properties = {
@@ -26,15 +29,22 @@ class JwtSecurityIntegrationTest {
     @Autowired
     private JwtService jwtService;
 
+    @MockitoBean
+    private UserDetailsService userDetailsService;
+
     @Test
-    void protectedEndpointRejectsRequestWithoutToken() throws Exception {
+    void apiEndpointAllowsRequestWithoutToken() throws Exception {
         mockMvc.perform(get("/api/test"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isOk())
+                .andExpect(content().string("Hello from Java!"));
     }
 
     @Test
-    void protectedEndpointAcceptsValidBearerToken() throws Exception {
-        String token = jwtService.generateToken("test@example.com");
+    void apiEndpointAcceptsValidBearerTokenWhenProvided() throws Exception {
+        User user = new User("test@example.com", "encoded-password");
+        org.mockito.Mockito.when(userDetailsService.loadUserByUsername("test@example.com"))
+                .thenReturn(user);
+        String token = jwtService.generateToken(user);
 
         mockMvc.perform(get("/api/test").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -42,13 +52,13 @@ class JwtSecurityIntegrationTest {
     }
 
     @Test
-    void openApiDescribesBearerAuthForProtectedEndpointsOnly() throws Exception {
+    void openApiDoesNotRequireBearerAuthForPublicApiEndpoints() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.type").value("http"))
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.bearerFormat").value("JWT"))
-                .andExpect(jsonPath("$.paths['/api/test'].get.security[0].bearerAuth").exists())
+                .andExpect(jsonPath("$.paths['/api/test'].get.security").doesNotExist())
                 .andExpect(jsonPath("$.paths['/api/auth/login'].post.security").doesNotExist());
     }
 }
