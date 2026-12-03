@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import UserInfoAPI from "../api/UserInfoAPI";
+import { Link, useNavigate } from "react-router-dom";
+import AuthAPI from "../api/AuthAPI";
 import "./SignUp.css";
 
 function SignUp() {
@@ -9,6 +9,7 @@ function SignUp() {
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
+  const navigate = useNavigate();
 
   const [preferences, setPreferences] = useState({
     museums: 0,
@@ -45,14 +46,27 @@ function SignUp() {
     const userInfo = {
       email,
       password,
+      catBeaches: preferences.beaches,
+      catParks: preferences.parks,
+      catMalls: preferences.malls,
+      catMuseum: preferences.museums,
+      catRestaurants: preferences.restaurants,
     };
 
     try {
-      const response = await UserInfoAPI.register(userInfo);
+      const response = await AuthAPI.register(userInfo);
 
-      setResult(response.message);
+      if (!response.accessToken || response.userId == null) {
+        throw new Error("Invalid registration response");
+      }
 
-      console.log("Received from Java:", response);
+      // local storage to save tokens for log in / sign up
+      sessionStorage.setItem("accessToken", response.accessToken);
+      sessionStorage.setItem("userId", String(response.userId));
+
+      // setResult(response.message);
+      navigate("/", { replace: true });
+      console.log("Received from Java:", response.message);
     } catch (error) {
       setResult(`Request failed: ${error.message}`);
       console.error(error);
@@ -171,22 +185,24 @@ function SignUp() {
               </div>
 
               {/* Navigation */}
-              <button
-                type="button"
-                className="signup-secondary-button"
-                //  disabled={!allPreferencesRated}
-                onClick={() => setStep(1)}
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                className="signup-primary-button"
-                disabled={!allPreferencesRated}
-                onClick={() => setStep(3)}
-              >
-                Continue
-              </button>
+              <div className="signup-actions">
+                <button
+                  type="button"
+                  className="signup-secondary-button"
+                  //  disabled={!allPreferencesRated}
+                  onClick={() => setStep(1)}
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  className="signup-primary-button"
+                  disabled={!allPreferencesRated}
+                  onClick={() => setStep(3)}
+                >
+                  Continue
+                </button>
+              </div>
               <div className="signup-actions"></div>
             </div>
           )}

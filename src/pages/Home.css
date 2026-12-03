@@ -1,4 +1,3 @@
-
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap");
 
 .yonder-home {
@@ -198,7 +197,9 @@
 .home-trip-card {
   color: inherit;
   text-decoration: none;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
 .home-trip-card:hover {
@@ -373,6 +374,42 @@
   border-top: 1px solid #e4e8df;
   color: #909a90;
   font-size: 11px;
+}
+
+.home-auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid #92a993;
+  border-radius: 30px;
+  white-space: nowrap;
+}
+
+.home-auth-buttons a {
+  color: #264235;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.home-auth-buttons a:hover {
+  text-decoration: underline;
+}
+
+.home-auth-divider {
+  color: #92a993;
+}
+
+.home-profile-menu button {
+  background: transparent;
+  border: none;
+  color: #264235;
+  font: inherit;
+  cursor: pointer;
+  padding: 10px 16px;
+  width: 100%;
+  text-align: left;
 }
 
 @media (max-width: 950px) {

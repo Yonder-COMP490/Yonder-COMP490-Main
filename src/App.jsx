@@ -25,7 +25,7 @@ import Calendar from "./pages/Calendar";
 import SignUp from "./pages/SignUp";
 import Maps from "./pages/Maps";
 import Budget from "./pages/Budget";
-import UserInfo from "./pages/UserInfo";
+import LogIn from "./pages/LogIn";
 import Itinerary from "./pages/Itinerary";
 import BackendTest from "./components/BackendTest";
 import AIAssistant from "./components/AIAssistant";
@@ -119,7 +119,7 @@ function AppRoutes() {
         </Route>
         {/* Check if we will need it here later on (Tatiana) */}
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/userinfo" element={<UserInfo />} />
+        <Route path="/login" element={<LogIn />} />
         <Route path="/backend-test" element={<BackendTest />} />
       </Routes>
 
