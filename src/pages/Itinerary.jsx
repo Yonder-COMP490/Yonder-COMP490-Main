@@ -10,6 +10,7 @@ const MAX_START_MINUTES = 22 * 60 + 45;
 const MAX_TIME_MINUTES = 23 * 60 + 45;
 const DAY_COUNT = 7;
 const COMPACT_EVENT_HEIGHT = 42;
+const DRAG_THRESHOLD = 5;
 
 /**
  * Adds a specified number of days to a date string.
@@ -281,6 +282,7 @@ export default function Itinerary() {
   const scrollRef = useRef(null);
   const dayAreaRefs = useRef({});
   const dragRef = useRef(null);
+  const suppressEventClickRef = useRef(false);
 
   const dates = useMemo(
     () =>
@@ -358,7 +360,7 @@ export default function Itinerary() {
   }
 
   /**
-   * Calculates the positioning and dimensions of a timeline event.
+   * Calculates the positioning, dimensions, and text size of a timeline event.
    *
    * @param {Object} event - The timeline event.
    * @param {?Object} preview - Optional temporary timing information.
@@ -373,11 +375,18 @@ export default function Itinerary() {
     const width = 100 / event.laneCount;
     const left = width * event.lane;
 
+    // Scale text from 0.7rem to 1.05rem based on event height.
+    const fontSize = Math.min(
+      1.05,
+      0.7 + (height / HOUR_HEIGHT) * 0.35
+    );
+
     return {
       top: `${top}px`,
       height: `${height}px`,
       left: `${left}%`,
       width: `${width}%`,
+      "--event-font-size": `${fontSize}rem`,
     };
   }
 
@@ -399,10 +408,14 @@ export default function Itinerary() {
 
     if (start === null || end === null) return;
 
+    // Reset click suppression whenever a new interaction begins.
+    suppressEventClickRef.current = false;
+
     dragRef.current = {
       activity,
       mode,
       pointerId: pointerEvent.pointerId,
+      startX: pointerEvent.clientX,
       startY: pointerEvent.clientY,
       originalStart: start,
       originalEnd: end,
@@ -410,9 +423,8 @@ export default function Itinerary() {
       previewEnd: end,
       sourceDate: activity.date,
       changed: false,
+      moved: false,
     };
-
-    setExpandedEventId(null);
 
     setDragPreview({
       activityId: activity.id,
@@ -428,6 +440,7 @@ export default function Itinerary() {
 
   /**
    * Updates the temporary activity schedule while dragging or resizing.
+   * A movement threshold distinguishes dragging from an ordinary click.
    *
    * @param {PointerEvent} pointerEvent - The pointer movement event.
    */
@@ -435,7 +448,18 @@ export default function Itinerary() {
     const drag = dragRef.current;
     if (!drag) return;
 
+    const deltaX = pointerEvent.clientX - drag.startX;
     const deltaY = pointerEvent.clientY - drag.startY;
+
+    // Only treat the interaction as a drag after sufficient pointer movement.
+    if (
+      !drag.moved &&
+      (Math.abs(deltaX) >= DRAG_THRESHOLD ||
+        Math.abs(deltaY) >= DRAG_THRESHOLD)
+    ) {
+      drag.moved = true;
+      setExpandedEventId(null);
+    }
 
     const deltaMinutes =
       Math.round(deltaY / (MINUTE_HEIGHT * 15)) * 15;
@@ -523,6 +547,9 @@ export default function Itinerary() {
   async function handlePointerUp(pointerEvent) {
     const drag = dragRef.current;
     if (!drag) return;
+
+    // Suppress the click generated after a completed drag.
+    suppressEventClickRef.current = drag.moved;
 
     const targetDate =
       drag.mode === "move"
@@ -631,6 +658,39 @@ export default function Itinerary() {
     }
   }
 
+  /**
+   * Toggles an event's expanded text unless the click followed a drag.
+   *
+   * @param {React.MouseEvent} clickEvent - The click event.
+   * @param {string} eventId - The event being clicked.
+   */
+  function handleEventClick(clickEvent, eventId) {
+    clickEvent.stopPropagation();
+
+    if (suppressEventClickRef.current) {
+      suppressEventClickRef.current = false;
+      return;
+    }
+
+    toggleExpandedEvent(eventId);
+  }
+
+  /**
+   * Handles keyboard activation of an event's clickable text.
+   *
+   * @param {React.KeyboardEvent} keyEvent - The keyboard event.
+   * @param {string} eventId - The event being activated.
+   */
+  function handleEventKeyDown(keyEvent, eventId) {
+    if (
+      keyEvent.key === "Enter" ||
+      keyEvent.key === " "
+    ) {
+      keyEvent.preventDefault();
+      toggleExpandedEvent(eventId);
+    }
+  }
+
   return (
     <div className="expanded-itinerary">
       {dropError && (
@@ -735,8 +795,10 @@ export default function Itinerary() {
                       const displayedEnd =
                         preview?.end ?? event.end;
 
-                      const eventHeight =
-                        (displayedEnd - displayedStart) * MINUTE_HEIGHT;
+                      const eventHeight = Math.max(
+                        (displayedEnd - displayedStart) * MINUTE_HEIGHT,
+                        24
+                      );
 
                       const compactEvent =
                         eventHeight < COMPACT_EVENT_HEIGHT;
@@ -796,22 +858,12 @@ export default function Itinerary() {
                             role="button"
                             tabIndex={0}
                             aria-expanded={isExpanded}
-                            onPointerDown={(pointerEvent) =>
-                              pointerEvent.stopPropagation()
+                            onClick={(clickEvent) =>
+                              handleEventClick(clickEvent, event.id)
                             }
-                            onClick={(clickEvent) => {
-                              clickEvent.stopPropagation();
-                              toggleExpandedEvent(event.id);
-                            }}
-                            onKeyDown={(keyEvent) => {
-                              if (
-                                keyEvent.key === "Enter" ||
-                                keyEvent.key === " "
-                              ) {
-                                keyEvent.preventDefault();
-                                toggleExpandedEvent(event.id);
-                              }
-                            }}
+                            onKeyDown={(keyEvent) =>
+                              handleEventKeyDown(keyEvent, event.id)
+                            }
                           >
                             {event.title}
                           </strong>
@@ -821,22 +873,12 @@ export default function Itinerary() {
                             role="button"
                             tabIndex={0}
                             aria-expanded={isExpanded}
-                            onPointerDown={(pointerEvent) =>
-                              pointerEvent.stopPropagation()
+                            onClick={(clickEvent) =>
+                              handleEventClick(clickEvent, event.id)
                             }
-                            onClick={(clickEvent) => {
-                              clickEvent.stopPropagation();
-                              toggleExpandedEvent(event.id);
-                            }}
-                            onKeyDown={(keyEvent) => {
-                              if (
-                                keyEvent.key === "Enter" ||
-                                keyEvent.key === " "
-                              ) {
-                                keyEvent.preventDefault();
-                                toggleExpandedEvent(event.id);
-                              }
-                            }}
+                            onKeyDown={(keyEvent) =>
+                              handleEventKeyDown(keyEvent, event.id)
+                            }
                           >
                             {formatTime(displayedStart)} –{" "}
                             {formatTime(displayedEnd)}

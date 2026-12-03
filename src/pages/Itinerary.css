@@ -1,3 +1,4 @@
+
 /* ==========================================
    EXPANDED ITINERARY
 ========================================== */
@@ -226,7 +227,7 @@
   overflow: hidden;
   z-index: 2;
   min-width: 0;
-  font-size: 11px;
+  font-size: 1.05rem;
   line-height: 1.25;
   cursor: default;
 }
@@ -241,12 +242,12 @@
 }
 
 .week-event strong {
-  font-size: 11px;
+  font-size: inherit;
   font-weight: 600;
 }
 
 .week-event span {
-  font-size: 10px;
+  font-size: 0.93em;
   opacity: 0.85;
 }
 
@@ -297,11 +298,17 @@
   z-index: 1000;
   width: max-content !important;
   max-width: min(360px, calc(100vw - 80px));
+
+  /* Remove fixed sizing so the event can grow to fit its content. */
   height: auto !important;
   min-height: 42px;
   overflow: visible;
+
   padding: 6px 8px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+
+  /* Keep expanded text at the maximum size. */
+  font-size: 1.05rem;
 }
 
 /* Allow the event title and time to wrap when expanded. */
@@ -429,14 +436,7 @@
 
   .week-event {
     padding: 3px;
-  }
-
-  .week-event strong {
-    font-size: 10px;
-  }
-
-  .week-event span {
-    font-size: 9px;
+    font-size: 1.05rem;
   }
 }
 
@@ -456,15 +456,7 @@
 
   .week-event {
     padding: 2px;
-    font-size: 9px;
-  }
-
-  .week-event strong {
-    font-size: 9px;
-  }
-
-  .week-event span {
-    font-size: 8px;
+    font-size: 1.05rem;
   }
 
   .itinerary-nav-button {
