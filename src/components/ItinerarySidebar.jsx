@@ -1,4 +1,3 @@
-
 /**
  * Component name: ItinerarySidebar
  * Date: 10/26/2026
@@ -17,6 +16,7 @@ import "./ItinerarySidebar.css";
 const HOUR_HEIGHT = 54;
 const MAX_START_MINUTES = 22 * 60 + 45;
 const MAX_TIME_MINUTES = 23 * 60 + 45;
+const DRAG_THRESHOLD = 5;
 
 /**
  * Formats a date string into a readable date including the weekday,
@@ -264,7 +264,6 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
     loading,
     error,
     moveActivity,
-    switchScheduleType,
   } = useActivities();
 
   const { housing } = useHousing();
@@ -282,6 +281,7 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   const timelineScrollRef = useRef(null);
   const timelineRef = useRef(null);
   const dragRef = useRef(null);
+  const suppressEventClickRef = useRef(false);
 
   const currentSection = getSectionForDate(trip, selectedDate);
 
@@ -432,18 +432,6 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   }
 
   /**
-   * Switches an activity between trip-day scheduling and fixed-date scheduling.
-   */
-  async function handleFixedDateChange(activity, useFixedDate) {
-    try {
-      await switchScheduleType(activity.id, useFixedDate);
-      setDropError("");
-    } catch {
-      setDropError("Unable to change activity scheduling type.");
-    }
-  }
-
-  /**
    * Calculates the positioning and dimensions of a timeline event.
    * Uses temporary preview times when the event is being dragged or resized.
    */
@@ -488,17 +476,20 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
 
     if (start === null || end === null) return;
 
-    setExpandedEventId(null);
+    // Reset click suppression whenever a new interaction begins.
+    suppressEventClickRef.current = false;
 
     dragRef.current = {
       activity,
       mode,
+      startX: pointerEvent.clientX,
       startY: pointerEvent.clientY,
       originalStart: start,
       originalEnd: end,
       previewStart: start,
       previewEnd: end,
       changed: false,
+      moved: false,
     };
 
     setDragPreview({
@@ -514,12 +505,24 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
 
   /**
    * Updates the temporary activity schedule while the pointer moves.
+   * A movement threshold distinguishes dragging from an ordinary click.
    */
   function handlePointerMove(pointerEvent) {
     const drag = dragRef.current;
     if (!drag) return;
 
+    const deltaX = pointerEvent.clientX - drag.startX;
     const deltaY = pointerEvent.clientY - drag.startY;
+
+    // Only treat the interaction as a drag after sufficient pointer movement.
+    if (
+      !drag.moved &&
+      (Math.abs(deltaX) >= DRAG_THRESHOLD ||
+        Math.abs(deltaY) >= DRAG_THRESHOLD)
+    ) {
+      drag.moved = true;
+      setExpandedEventId(null);
+    }
 
     const deltaMinutes =
       Math.round(deltaY / (HOUR_HEIGHT / 4)) * 15;
@@ -578,6 +581,9 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   async function handlePointerUp() {
     const drag = dragRef.current;
     if (!drag) return;
+
+    // Suppress the click generated after a completed drag.
+    suppressEventClickRef.current = drag.moved;
 
     if (drag.changed) {
       try {
@@ -898,11 +904,14 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
                     type="button"
                     className="itinerary-event-content"
                     aria-expanded={isExpanded}
-                    onPointerDown={(pointerEvent) => {
-                      pointerEvent.stopPropagation();
-                    }}
                     onClick={(clickEvent) => {
                       clickEvent.stopPropagation();
+
+                      if (suppressEventClickRef.current) {
+                        suppressEventClickRef.current = false;
+                        return;
+                      }
+
                       toggleEventExpansion(event.id);
                     }}
                     title={isExpanded ? "Collapse event" : "Expand event"}
@@ -914,30 +923,6 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
                       {formatTime(displayedEnd)}
                     </span>
                   </button>
-
-                  {isActivity && (
-                    <label
-                      className="itinerary-fixed-date-toggle"
-                      onPointerDown={(pointerEvent) =>
-                        pointerEvent.stopPropagation()
-                      }
-                      onClick={(clickEvent) =>
-                        clickEvent.stopPropagation()
-                      }
-                    >
-                      <input
-                        type="checkbox"
-                        checked={event.activity.fixedDate != null}
-                        onChange={(changeEvent) =>
-                          handleFixedDateChange(
-                            event.activity,
-                            changeEvent.target.checked
-                          )
-                        }
-                      />
-                      <span>Fixed Date</span>
-                    </label>
-                  )}
                 </div>
               );
             })}

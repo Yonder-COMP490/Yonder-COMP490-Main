@@ -275,7 +275,7 @@
   border-radius: 5px;
   background: #e5efff;
   color: #214879;
-  font-size: 0.7rem;
+  font-size: 1.00rem;
   overflow: hidden;
   overflow-wrap: anywhere;
 }
@@ -285,7 +285,7 @@
 }
 
 .itinerary-event span {
-  font-size: 0.65rem;
+  font-size: 0.65em;
 }
 
 /* Housing events */
@@ -343,7 +343,7 @@
 
 .itinerary-event-content span {
   display: block;
-  font-size: 0.65rem;
+  font-size: 0.93em;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -367,7 +367,7 @@
 
 .itinerary-event-compact .itinerary-event-content span {
   flex: 0 0 auto;
-  font-size: 0.58rem;
+  font-size: 0.83em;
   white-space: nowrap;
 }
 
@@ -375,61 +375,48 @@
 .itinerary-event-expanded {
   z-index: 20;
   width: min(320px, calc(100vw - 100px)) !important;
+
+  /* Remove size containment so the event can grow naturally. */
+  container-type: normal;
+
   height: auto !important;
   min-height: 48px;
   overflow: visible;
   padding: 7px 9px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
   cursor: default;
+  font-size: 1.00rem;
 }
 
 .itinerary-event-expanded .itinerary-event-content {
+  display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
+  width: 100%;
+  height: auto;
   overflow: visible;
   white-space: normal;
 }
 
 .itinerary-event-expanded .itinerary-event-content strong {
+  display: block;
   white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 
 .itinerary-event-expanded .itinerary-event-content span {
+  display: block;
   white-space: normal;
-  font-size: 0.68rem;
+  font-size: 0.93em;
+  line-height: 1.2;
 }
 
 .itinerary-event-expanded.itinerary-event-activity {
   cursor: default;
-}
-
-/* Fixed-date toggle */
-.itinerary-fixed-date-toggle {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: 0.65rem;
-  color: inherit;
-  cursor: pointer;
-  z-index: 5;
-  user-select: none;
-}
-
-/* Keep the fixed-date control accessible without crowding compact events. */
-.itinerary-event-compact:not(.itinerary-event-expanded)
-  .itinerary-fixed-date-toggle {
-  display: none;
-}
-
-.itinerary-fixed-date-toggle input {
-  margin: 0;
-  width: 12px;
-  height: 12px;
-  cursor: pointer;
 }
 
 /* Resize handles */
@@ -499,11 +486,11 @@
 
   .itinerary-event {
     padding: 3px 4px;
-    font-size: 0.65rem;
+    font-size: 1.00rem;
   }
 
   .itinerary-event-content span {
-    font-size: 0.58rem;
+    font-size: 0.93em;
   }
 
   .itinerary-header {

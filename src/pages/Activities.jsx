@@ -1,3 +1,4 @@
+
 /**
  * Component name: Activities
  * Date: 09/20/2026
@@ -13,15 +14,6 @@ import { useActivities } from "../components/ActivityContext";
 
 import "./Activities.css";
 
-/**
- * Displays the activities page using shared activity data from ActivityContext.
- *
- * Shows a loading message while activities are being retrieved and displays
- * any loading errors. Renders an ActivityCard for each activity and an
- * ActivityForm for adding new activities.
- *
- * @returns {JSX.Element} The activities page.
- */
 function Activities() {
   const {
     activities,
@@ -29,30 +21,23 @@ function Activities() {
     error,
     addActivity,
     updateActivity,
+    switchScheduleType,
   } = useActivities();
 
   if (loading) {
     return <p>Loading activities...</p>;
   }
 
-  /**
-   * Creates a new activity using the activity context.
-   *
-   * @param {Object} activity - The activity to add.
-   * @returns {Promise<void>} A promise that resolves when the activity is added.
-   */
   async function handleAdd(activity) {
     await addActivity(activity);
   }
 
-  /**
-   * Updates an existing activity using the activity context.
-   *
-   * @param {Object} activity - The updated activity data.
-   * @returns {Promise<void>} A promise that resolves when the activity is updated.
-   */
   async function handleUpdate(activity) {
     await updateActivity(activity);
+  }
+
+  async function handleScheduleTypeChange(activity, useFixedDate) {
+    await switchScheduleType(activity.id, useFixedDate);
   }
 
   return (
@@ -71,6 +56,7 @@ function Activities() {
             key={activity.id}
             activity={activity}
             onSave={handleUpdate}
+            onScheduleTypeChange={handleScheduleTypeChange}
           />
         ))}
 
