@@ -1,4 +1,3 @@
-
 /**
  * Component name: ItinerarySidebar
  * Date: 10/26/2026
@@ -14,16 +13,14 @@ import { useHousing } from "./HousingContext";
 import TripAPI from "../api/TripAPI";
 import "./ItinerarySidebar.css";
 
-const HOUR_HEIGHT = 72;
+const HOUR_HEIGHT = 54;
 const MAX_START_MINUTES = 22 * 60 + 45;
 const MAX_TIME_MINUTES = 23 * 60 + 45;
+const DRAG_THRESHOLD = 5;
 
 /**
  * Formats a date string into a readable date including the weekday,
  * month, day, and year.
- *
- * @param {string} dateString - The date in YYYY-MM-DD format.
- * @returns {string} The formatted date, or an empty string if no date is provided.
  */
 function formatDate(dateString) {
   if (!dateString) return "";
@@ -39,10 +36,7 @@ function formatDate(dateString) {
 }
 
 /**
- * Converts a time string into the number of minutes since midnight.
- *
- * @param {string} time - The time in HH:mm format.
- * @returns {?number} The number of minutes, or null if the time is invalid.
+ * Converts a time string into minutes since midnight.
  */
 function timeToMinutes(time) {
   if (!time) return null;
@@ -59,9 +53,6 @@ function timeToMinutes(time) {
 /**
  * Converts minutes since midnight into a time string rounded to the nearest
  * 15-minute interval and constrained to the allowed timeline range.
- *
- * @param {number} minutes - The number of minutes since midnight.
- * @returns {string} The resulting time in HH:mm format.
  */
 function minutesToTime(minutes) {
   const safeMinutes = Math.max(
@@ -77,9 +68,6 @@ function minutesToTime(minutes) {
 
 /**
  * Converts minutes since midnight into a readable 12-hour time.
- *
- * @param {number} minutes - The number of minutes since midnight.
- * @returns {string} The formatted time with an AM or PM suffix.
  */
 function formatTime(minutes) {
   const hours = Math.floor(minutes / 60);
@@ -92,10 +80,6 @@ function formatTime(minutes) {
 
 /**
  * Adds a specified number of days to a date string.
- *
- * @param {string} dateString - The starting date in YYYY-MM-DD format.
- * @param {number} amount - The number of days to add.
- * @returns {string} The resulting date in YYYY-MM-DD format.
  */
 function addDays(dateString, amount) {
   const date = new Date(`${dateString}T12:00:00`);
@@ -109,12 +93,7 @@ function addDays(dateString, amount) {
 }
 
 /**
- * Finds the trip section that contains a specified date by calculating
- * its offset from the trip's start date.
- *
- * @param {Object} trip - The trip containing its start date, duration, and sections.
- * @param {string} dateString - The date to find a section for.
- * @returns {?Object} The matching trip section, or null if the date is outside the trip.
+ * Finds the trip section that contains a specified date.
  */
 function getSectionForDate(trip, dateString) {
   if (!trip?.startDate || !dateString || !trip?.tripSections?.length) {
@@ -150,10 +129,6 @@ function getSectionForDate(trip, dateString) {
 /**
  * Determines an activity's ending time. Uses its supplied end time when valid,
  * otherwise defaults to one hour after its start time.
- *
- * @param {Object} activity - The activity to evaluate.
- * @returns {?number} The ending time in minutes since midnight, or null if
- * the activity has no valid start time.
  */
 function getActivityEnd(activity) {
   const start = timeToMinutes(activity.startTime);
@@ -171,11 +146,6 @@ function getActivityEnd(activity) {
 /**
  * Creates timeline events for activities and housing check-ins or check-outs
  * occurring on the selected date.
- *
- * @param {Array<Object>} activities - The activities to evaluate.
- * @param {Array<Object>} housing - The housing bookings to evaluate.
- * @param {string} currentDate - The date to retrieve events for.
- * @returns {Array<Object>} The matching timeline events with their titles and times.
  */
 function prepareEvents(activities, housing, currentDate) {
   const events = [];
@@ -235,9 +205,6 @@ function prepareEvents(activities, housing, currentDate) {
 /**
  * Assigns horizontal lanes to timeline events so overlapping events can be
  * displayed side by side.
- *
- * @param {Array<Object>} events - The timeline events to arrange.
- * @returns {Array<Object>} The sorted events with lane and laneCount properties.
  */
 function assignLanes(events) {
   const sorted = [...events].sort((a, b) => a.start - b.start);
@@ -271,11 +238,7 @@ function assignLanes(events) {
 }
 
 /**
- * Component name: HourLabels
- * Description: Renders the hourly labels displayed alongside the sidebar
- * itinerary timeline.
- *
- * @returns {JSX.Element} The hourly timeline labels.
+ * Renders the hourly labels displayed alongside the sidebar timeline.
  */
 function HourLabels() {
   return (
@@ -290,18 +253,8 @@ function HourLabels() {
 }
 
 /**
- * Component name: ItinerarySidebar
- * Description: Displays the selected day's itinerary, including scheduled
- * activities and housing events. Provides controls for navigating dates,
- * managing trip sections, editing activity schedules, and expanding the
- * itinerary into a weekly view.
- *
- * @param {Object} props - The component properties.
- * @param {string} props.selectedDate - The currently selected date.
- * @param {Function} props.onSelectDate - Updates the selected date.
- * @param {Object} props.trip - The current trip and its trip sections.
- * @param {Function} props.setTrip - Updates the current trip.
- * @returns {JSX.Element} The itinerary sidebar.
+ * Displays the selected day's itinerary, including scheduled activities
+ * and housing events.
  */
 function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   const navigate = useNavigate();
@@ -311,13 +264,13 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
     loading,
     error,
     moveActivity,
-    switchScheduleType,
   } = useActivities();
 
   const { housing } = useHousing();
 
   const [dropError, setDropError] = useState("");
   const [dragPreview, setDragPreview] = useState(null);
+  const [expandedEventId, setExpandedEventId] = useState(null);
 
   const [editingSection, setEditingSection] = useState(false);
   const [sectionName, setSectionName] = useState("");
@@ -328,6 +281,7 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   const timelineScrollRef = useRef(null);
   const timelineRef = useRef(null);
   const dragRef = useRef(null);
+  const suppressEventClickRef = useRef(false);
 
   const currentSection = getSectionForDate(trip, selectedDate);
 
@@ -337,11 +291,24 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
     }
   }, [selectedDate]);
 
-  // Close the editor when navigating to a different section.
   useEffect(() => {
     setEditingSection(false);
     setSectionSaveError("");
   }, [currentSection?.id]);
+
+  // Close an expanded event when navigating to another day.
+  useEffect(() => {
+    setExpandedEventId(null);
+  }, [selectedDate]);
+
+  // Remove global pointer listeners if the component unmounts during a drag.
+  useEffect(() => {
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
+    };
+  }, []);
 
   const events = assignLanes(
     prepareEvents(activities, housing, selectedDate)
@@ -349,6 +316,12 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
 
   function changeDay(amount) {
     onSelectDate(addDays(selectedDate, amount));
+  }
+
+  function toggleEventExpansion(eventId) {
+    setExpandedEventId((current) =>
+      current === eventId ? null : eventId
+    );
   }
 
   /**
@@ -365,7 +338,7 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   }
 
   /**
-   * Closes the trip section editor and clears any displayed save errors.
+   * Closes the section editor and clears any displayed save errors.
    */
   function cancelSectionEditing() {
     setEditingSection(false);
@@ -374,9 +347,6 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
 
   /**
    * Validates and saves the edited trip section name and color.
-   * Updates the trip through TripAPI and refreshes the local trip state.
-   *
-   * @returns {Promise<void>}
    */
   async function saveSectionChanges() {
     if (!currentSection || !trip || !setTrip) return;
@@ -424,10 +394,8 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   }
 
   /**
-   * Removes the currently selected trip section and transfers its duration
-   * to an adjacent section. Prevents removing the final remaining section.
-   *
-   * @returns {Promise<void>}
+   * Removes the current trip section and transfers its duration to
+   * an adjacent section.
    */
   async function removeCurrentSection() {
     if (!currentSection || (trip.tripSections ?? []).length <= 1) {
@@ -464,27 +432,8 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   }
 
   /**
-   * Switches an activity between trip-day scheduling and fixed-date scheduling.
-   *
-   * @param {Object} activity - The activity whose scheduling type is changing.
-   * @param {boolean} useFixedDate - Whether the activity should use a fixed date.
-   * @returns {Promise<void>}
-   */
-  async function handleFixedDateChange(activity, useFixedDate) {
-    try {
-      await switchScheduleType(activity.id, useFixedDate);
-      setDropError("");
-    } catch {
-      setDropError("Unable to change activity scheduling type.");
-    }
-  }
-
-  /**
    * Calculates the positioning and dimensions of a timeline event.
    * Uses temporary preview times when the event is being dragged or resized.
-   *
-   * @param {Object} event - The timeline event to position.
-   * @returns {Object} CSS positioning and sizing properties for the event.
    */
   function getEventStyle(event) {
     const preview =
@@ -513,12 +462,8 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   }
 
   /**
-   * Initializes an activity drag or resize operation and registers the
-   * necessary pointer event listeners.
-   *
-   * @param {React.PointerEvent} pointerEvent - The pointer event that started the operation.
-   * @param {Object} activity - The activity being moved or resized.
-   * @param {string} [mode="move"] - The operation mode: move, resize-start, or resize-end.
+   * Initializes an activity drag or resize operation and registers pointer
+   * event listeners.
    */
   function startActivityDrag(pointerEvent, activity, mode = "move") {
     if (pointerEvent.button !== 0) return;
@@ -531,15 +476,20 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
 
     if (start === null || end === null) return;
 
+    // Reset click suppression whenever a new interaction begins.
+    suppressEventClickRef.current = false;
+
     dragRef.current = {
       activity,
       mode,
+      startX: pointerEvent.clientX,
       startY: pointerEvent.clientY,
       originalStart: start,
       originalEnd: end,
       previewStart: start,
       previewEnd: end,
       changed: false,
+      moved: false,
     };
 
     setDragPreview({
@@ -555,16 +505,24 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
 
   /**
    * Updates the temporary activity schedule while the pointer moves.
-   * Calculates the new start and end times based on the pointer's vertical
-   * movement and the current drag mode.
-   *
-   * @param {PointerEvent} pointerEvent - The pointer movement event.
+   * A movement threshold distinguishes dragging from an ordinary click.
    */
   function handlePointerMove(pointerEvent) {
     const drag = dragRef.current;
     if (!drag) return;
 
+    const deltaX = pointerEvent.clientX - drag.startX;
     const deltaY = pointerEvent.clientY - drag.startY;
+
+    // Only treat the interaction as a drag after sufficient pointer movement.
+    if (
+      !drag.moved &&
+      (Math.abs(deltaX) >= DRAG_THRESHOLD ||
+        Math.abs(deltaY) >= DRAG_THRESHOLD)
+    ) {
+      drag.moved = true;
+      setExpandedEventId(null);
+    }
 
     const deltaMinutes =
       Math.round(deltaY / (HOUR_HEIGHT / 4)) * 15;
@@ -619,12 +577,13 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   /**
    * Completes an activity drag or resize operation and saves the updated
    * schedule through the activity context.
-   *
-   * @returns {Promise<void>}
    */
   async function handlePointerUp() {
     const drag = dragRef.current;
     if (!drag) return;
+
+    // Suppress the click generated after a completed drag.
+    suppressEventClickRef.current = drag.moved;
 
     if (drag.changed) {
       try {
@@ -650,7 +609,7 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   }
 
   /**
-   * Resets the current drag operation, removes the drag preview, and unregisters
+   * Resets the current drag operation, removes its preview, and unregisters
    * the pointer event listeners.
    */
   function clearDrag() {
@@ -663,9 +622,7 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
   }
 
   /**
-   * Allows activities to be dropped onto the sidebar itinerary timeline.
-   *
-   * @param {React.DragEvent<HTMLDivElement>} event - The drag-over event.
+   * Allows activities to be dropped onto the sidebar timeline.
    */
   function handleDragOver(event) {
     event.preventDefault();
@@ -674,11 +631,8 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
 
   /**
    * Handles dropping an activity onto the sidebar timeline.
-   * Calculates its starting time from the drop position, assigns a default
-   * one-hour duration, and saves the updated activity for the selected date.
-   *
-   * @param {React.DragEvent<HTMLDivElement>} event - The drop event.
-   * @returns {Promise<void>}
+   * Calculates its starting time from the drop position and assigns
+   * a default one-hour duration.
    */
   async function handleDrop(event) {
     event.preventDefault();
@@ -885,17 +839,29 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
                   : null;
 
               const isActivity = event.type === "activity";
+              const isExpanded = expandedEventId === event.id;
+
+              const displayedStart = preview?.start ?? event.start;
+              const displayedEnd = preview?.end ?? event.end;
+
+              const displayedHeight = Math.max(
+                ((displayedEnd - displayedStart) / 60) * HOUR_HEIGHT,
+                24
+              );
+
+              const isCompact = displayedHeight < 54;
 
               return (
                 <div
                   key={event.id}
-                  className={`itinerary-event ${
-                    isActivity
-                      ? "itinerary-event-activity"
-                      : "itinerary-event-checkin itinerary-event-checkout"
-                  } ${
-                    preview ? "itinerary-event-dragging" : ""
-                  }`}
+                  className={[
+                    "itinerary-event",
+                    `itinerary-event-${event.type}`,
+                    isActivity ? "itinerary-event-activity" : "",
+                    isCompact ? "itinerary-event-compact" : "",
+                    isExpanded ? "itinerary-event-expanded" : "",
+                    preview ? "itinerary-event-dragging" : "",
+                  ].filter(Boolean).join(" ")}
                   style={getEventStyle(event)}
                   onPointerDown={
                     isActivity
@@ -934,32 +900,29 @@ function ItinerarySidebar({ selectedDate, onSelectDate, trip, setTrip }) {
                     </>
                   )}
 
-                  <strong>{event.title}</strong>
+                  <button
+                    type="button"
+                    className="itinerary-event-content"
+                    aria-expanded={isExpanded}
+                    onClick={(clickEvent) => {
+                      clickEvent.stopPropagation();
 
-                  <span>
-                    {formatTime(preview?.start ?? event.start)} –{" "}
-                    {formatTime(preview?.end ?? event.end)}
-                  </span>
+                      if (suppressEventClickRef.current) {
+                        suppressEventClickRef.current = false;
+                        return;
+                      }
 
-                  {isActivity && (
-                    <label
-                      className="itinerary-fixed-date-toggle"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={event.activity.fixedDate != null}
-                        onChange={(e) =>
-                          handleFixedDateChange(
-                            event.activity,
-                            e.target.checked
-                          )
-                        }
-                      />
-                      <span>Fixed Date</span>
-                    </label>
-                  )}
+                      toggleEventExpansion(event.id);
+                    }}
+                    title={isExpanded ? "Collapse event" : "Expand event"}
+                  >
+                    <strong>{event.title}</strong>
+
+                    <span>
+                      {formatTime(displayedStart)} –{" "}
+                      {formatTime(displayedEnd)}
+                    </span>
+                  </button>
                 </div>
               );
             })}

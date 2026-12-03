@@ -13,6 +13,12 @@ import { useHousing } from "../components/HousingContext";
 import TripAPI from "../api/TripAPI";
 import "./Calendar.css";
 
+const SECTION_COLORS = [
+  "#6C8EEF", // Blue
+  "#42B366", // Green
+  "#E67346", // Purple
+  "#D79B00", // Orange
+];
 /**
  * Formats a JavaScript Date object into YYYY-MM-DD format.
  *
@@ -426,7 +432,9 @@ function Calendar() {
       id: nextId,
       name: `Section ${updatedSections.length + 1}`,
       days: secondHalf,
-      hexColor: "#6C8EBF",
+      hexColor: SECTION_COLORS[
+        updatedSections.length % SECTION_COLORS.length
+      ],
       latitude: null,
       longitude: null,
     };

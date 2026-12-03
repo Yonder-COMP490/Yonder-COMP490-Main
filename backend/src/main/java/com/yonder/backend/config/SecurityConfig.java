@@ -52,6 +52,7 @@ public class SecurityConfig {
                                     "/api/auth2/**",
                                     "/swagger-ui/**",
                                     "/swagger-ui.html",
+                                    "/api/**",
                                     "/v3/api-docs/**")//Add any paths to whitelist here, so they dont requiere JWT. Paths here are "public".
                             .permitAll()
                             .anyRequest()

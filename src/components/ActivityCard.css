@@ -123,6 +123,37 @@
   resize: vertical;
 }
 
+/* Scheduling information */
+.activity-schedule-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.activity-schedule-field p {
+  margin: 0;
+}
+
+.activity-fixed-date-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  color: #4b5563;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.activity-fixed-date-option input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.activity-fixed-date-option input:disabled {
+  cursor: not-allowed;
+}
+
 /* Editable fields */
 .activity-editable-field {
   display: flex;
