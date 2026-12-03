@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/auth2")
 @CrossOrigin(origins = "http://localhost:5173") //needed or it wont accept the front end.
 
 public class AuthController {
@@ -48,13 +48,13 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping("/login")//this endpoint will handle user login
+    @PostMapping("/login2")//this endpoint will handle user login
     public ResponseEntity<?> loginUser(@RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
 
     }
 
-    @PostMapping("/register")//this endpoint will handle user registration
+    @PostMapping("/register2")//this endpoint will handle user registration
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
         return ResponseEntity.ok(authService.register(request));
     }
