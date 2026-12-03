@@ -109,6 +109,10 @@ function Home() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [createTripOpen, setCreateTripOpen] = useState(false);
 
+  const [isLoggedIn, setIsLoggedIn] = useState(() =>
+    Boolean(sessionStorage.getItem("accessToken")),
+  );
+
   /**
    * Loads user information and trips when the homepage mounts.
    * The cancellation flag prevents state updates after unmounting.
@@ -204,6 +208,15 @@ function Home() {
 
   const displayName = username || "Traveler";
 
+  function handleLogout() {
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("userId");
+
+    setIsLoggedIn(false);
+    setProfileOpen(false);
+    setUsername("");
+  }
+
   return (
     <div className="yonder-home">
       <header className="home-header">
@@ -220,29 +233,42 @@ function Home() {
             <a href="#my-trips">My trips</a>
             <a href="#inspiration">Explore</a>
             {/* SignUp temporary added by Tatiana */}
-            <a href="/signup">Sign Up</a>
+            {/* <a href="/signup">Sign Up</a> */}
           </nav>
 
           <div className="home-account">
-            <span className="home-username">{displayName}</span>
+            {/* start Tanya*/}
+            {isLoggedIn ? (
+              <>
+                <span className="home-username">{displayName}</span>
 
-            <button
-              type="button"
-              className="home-profile-button"
-              aria-label="Account menu"
-              aria-expanded={profileOpen}
-              onClick={() => setProfileOpen((open) => !open)}
-            >
-              ☰
-            </button>
+                <button
+                  type="button"
+                  className="home-profile-button"
+                  aria-label="Account menu"
+                  aria-expanded={profileOpen}
+                  onClick={() => setProfileOpen((open) => !open)}
+                >
+                  ☰
+                </button>
 
-            {profileOpen && (
-              <div className="home-profile-menu">
-                <Link to="/userinfo" onClick={() => setProfileOpen(false)}>
-                  Profile
-                </Link>
+                {profileOpen && (
+                  <div className="home-profile-menu">
+                    {/* onClick={handleLogout} add to button below */}
+                    <button type="button" onClick={handleLogout}>
+                      Log Out
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="home-auth-buttons">
+                <Link to="/signup">Sign Up </Link>
+                <span className="home-auth-divider">|</span>
+                <Link to="/login">Sign In </Link>
               </div>
             )}
+            {/* end */}
           </div>
         </div>
       </header>
