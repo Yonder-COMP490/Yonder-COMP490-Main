@@ -1,227 +1,397 @@
+
+/* ==========================================
+   EXPANDED ITINERARY
+========================================== */
+
 .expanded-itinerary {
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  height: 100%;
+  min-height: 0;
   min-width: 0;
-  padding: 24px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.expanded-itinerary-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 20px;
+/* ==========================================
+   LOADING
+========================================== */
+
+.itinerary-loading {
+  flex: 0 0 auto;
+  margin: 4px 8px;
+  font-size: 13px;
 }
 
-.expanded-itinerary-header h1 {
-  margin: 0;
-}
-
-.expanded-itinerary-header p {
-  margin: 5px 0 0;
-  color: #666;
-}
-
-.itinerary-day-navigation {
-  display: flex;
-  gap: 10px;
-}
-
-.itinerary-day-navigation button {
-  padding: 10px 15px;
-  cursor: pointer;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: white;
-}
-
-.itinerary-day-navigation button:hover {
-  background: #f3f4f6;
-}
-
-.expanded-itinerary-error {
-  color: #b42318;
-  margin: 10px 0;
-}
-
-/* One scroll container for the entire seven-day timeline. */
+/* ==========================================
+   SCROLL CONTAINER
+========================================== */
 
 .week-scroll {
+  flex: 1 1 auto;
   width: 100%;
-  max-height: calc(100vh - 260px);
-  min-height: 500px;
-  overflow: auto;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  background: white;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  position: relative;
+  scrollbar-gutter: stable;
 }
+
+/* ==========================================
+   WEEK GRID
+========================================== */
 
 .week-grid {
-  min-width: 1900px;
-}
-
-/* Header columns align exactly with the timeline columns. */
-
-.week-header-row,
-.week-timeline-row {
   display: grid;
-  grid-template-columns: 65px repeat(7, minmax(260px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  position: relative;
 }
+
+/* ==========================================
+   DATE HEADER
+========================================== */
 
 .week-header-row {
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  height: 46px;
   position: sticky;
   top: 0;
-  z-index: 5;
-  background: #f7f7f7;
-  border-bottom: 1px solid #ccc;
+  z-index: 20;
+  background: var(--background, #fff);
+  border-bottom: 1px solid var(--border-color, #d8d8d8);
 }
 
 .week-header-spacer {
-  border-right: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  background: var(--background, #fff);
+  border-right: 1px solid var(--border-color, #d8d8d8);
+}
+
+.itinerary-nav-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 25px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.itinerary-nav-button:hover {
+  background: var(--hover-background, #ededed);
 }
 
 .week-day-header {
-  min-width: 0;
-  padding: 12px 5px;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  min-width: 0;
+  height: 100%;
+  padding: 0 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   border: none;
-  border-right: 1px solid #ddd;
-  background: #f7f7f7;
-  color: #333;
+  border-right: 1px solid var(--border-color, #d8d8d8);
+  background: var(--background, #fff);
+  color: inherit;
+  font-size: clamp(10px, 1vw, 14px);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .week-day-header:hover {
-  background: #eee;
+  background: var(--hover-background, #f2f2f2);
 }
 
 .week-day-header.selected {
-  background: #e5efff;
-  box-shadow: inset 0 -3px #3478d4;
+  background: var(--selected-background, #e8f0fe);
+  color: var(--selected-color, #2458a6);
 }
 
-.week-day-header strong {
-  font-size: 15px;
+.week-day-header:last-child {
+  border-right: none;
 }
 
-.week-day-header span {
-  font-size: 13px;
-  color: #666;
+/* ==========================================
+   TIMELINE ROW
+========================================== */
+
+.week-timeline-row {
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  align-items: stretch;
 }
 
-/* Shared hour labels. */
+/* ==========================================
+   HOUR LABELS
+========================================== */
 
 .week-hour-labels {
   position: relative;
-  height: calc(24 * 72px);
-  background: #fafafa;
-  border-right: 1px solid #ddd;
+  min-width: 0;
+  height: 1296px;
+  background: var(--background, #fff);
+  border-right: 1px solid var(--border-color, #d8d8d8);
 }
 
 .week-hour-label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   box-sizing: border-box;
-  height: 72px;
-  padding: 0 7px 0 0;
-  position: relative;
-  top: -8px;
-  text-align: right;
-  color: #666;
-  font-size: 12px;
-  border-top: 1px solid #ddd;
+  height: 54px;
+  padding: 3px 1px 0;
+  color: var(--muted-color, #777);
+  font-size: 10px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-color, #e5e5e5);
 }
 
-/* Each day has the same timeline height. */
+/* ==========================================
+   DAY COLUMNS
+========================================== */
 
 .week-day-column {
   min-width: 0;
-  height: calc(24 * 72px);
-  border-right: 1px solid #ddd;
+  height: 1296px;
+  position: relative;
+  border-right: 1px solid var(--border-color, #d8d8d8);
+  background: var(--background, #fff);
+}
+
+.week-day-column:last-child {
+  border-right: none;
 }
 
 .week-day-column.selected {
-  background: #fbfdff;
+  background: var(--selected-day-background, #fafcff);
 }
 
 .week-day-event-area {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 1296px;
+  min-width: 0;
+
+  /* Allows expanded events to overlap neighboring day columns. */
+  overflow: visible;
 }
+
+/* ==========================================
+   HOUR LINES
+========================================== */
 
 .week-hour-line {
   position: absolute;
   left: 0;
   right: 0;
   height: 1px;
-  background: #e5e5e5;
+  background: var(--border-color, #e5e5e5);
   pointer-events: none;
 }
 
-/* Events. */
+/* ==========================================
+   EVENTS
+========================================== */
 
 .week-event {
   position: absolute;
   box-sizing: border-box;
-  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  padding: 4px 5px;
+  border-radius: 5px;
   overflow: hidden;
-  padding: 7px 9px;
-  border-radius: 6px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
+  z-index: 2;
+  min-width: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  cursor: default;
+}
+
+.week-event strong,
+.week-event span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .week-event strong {
+  font-size: inherit;
   font-weight: 600;
 }
 
 .week-event span {
-  font-size: 11px;
+  font-size: 0.93em;
+  opacity: 0.85;
 }
 
+/* ==========================================
+   EVENT TEXT INTERACTION
+========================================== */
+
+.week-event-title,
+.week-event-time {
+  cursor: pointer;
+  user-select: text;
+}
+
+.week-event-title:focus-visible,
+.week-event-time:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ==========================================
+   COMPACT EVENTS
+========================================== */
+
+.week-event-compact {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.week-event-compact .week-event-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.week-event-compact .week-event-time {
+  flex: 0 1 auto;
+  max-width: 48%;
+  min-width: 0;
+  text-align: right;
+}
+
+/* ==========================================
+   CLICK-TO-EXPAND
+========================================== */
+
+.week-event-text-expanded {
+  z-index: 1000;
+  width: max-content !important;
+  max-width: min(360px, calc(100vw - 80px));
+
+  /* Remove fixed sizing so the event can grow to fit its content. */
+  height: auto !important;
+  min-height: 42px;
+  overflow: visible;
+
+  padding: 6px 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+
+  /* Keep expanded text at the maximum size. */
+  font-size: 1.05rem;
+}
+
+/* Allow the event title and time to wrap when expanded. */
+.week-event-text-expanded strong,
+.week-event-text-expanded span {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+/* Expanded normal events use a vertical layout. */
+.week-event-text-expanded:not(.week-event-compact) {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Keep compact events in a horizontal layout when expanded. */
+.week-event-text-expanded.week-event-compact {
+  flex-direction: row;
+  align-items: center;
+}
+
+.week-event-text-expanded.week-event-compact .week-event-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.week-event-text-expanded.week-event-compact .week-event-time {
+  flex: 0 0 auto;
+  max-width: none;
+  text-align: right;
+}
+
+/* ==========================================
+   ACTIVITY EVENTS
+========================================== */
+
 .week-event-activity {
+  background: var(--activity-background, #dceafe);
+  color: var(--activity-color, #1d416f);
+  border: 1px solid var(--activity-border, #a9c8ef);
   cursor: grab;
   touch-action: none;
   user-select: none;
-  color: #214879;
-  background: #e5efff;
-  border: 1px solid #a8c5ef;
-  border-left: 4px solid #5085d4;
 }
 
 .week-event-activity:active {
   cursor: grabbing;
 }
 
+/* ==========================================
+   HOUSING EVENTS
+========================================== */
+
 .week-event-housing {
-  color: #245b34;
-  background: #e1f4e6;
-  border: 1px solid #a6d5b3;
-  border-left: 4px solid #41945b;
+  background: var(--housing-background, #e5f3e8);
+  color: var(--housing-color, #285b35);
+  border: 1px solid var(--housing-border, #b5d8bd);
 }
+
+/* ==========================================
+   DRAGGING
+========================================== */
 
 .week-event-dragging {
-  z-index: 3;
-  opacity: 0.8;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  opacity: 0.7;
+  z-index: 10;
+  cursor: grabbing;
 }
 
-/* Activity resize handles. */
+/* ==========================================
+   RESIZE HANDLES
+========================================== */
 
 .week-resize-handle {
   position: absolute;
   left: 0;
   right: 0;
   height: 7px;
-  z-index: 2;
+  z-index: 5;
   cursor: ns-resize;
-  touch-action: none;
 }
 
 .week-resize-handle.top {
@@ -232,58 +402,65 @@
   bottom: 0;
 }
 
-.week-event-activity:hover .week-resize-handle {
-  background: rgba(33, 72, 121, 0.2);
-}
+/* ==========================================
+   ERRORS
+========================================== */
 
-/* Unscheduled activities. */
-
-.expanded-unscheduled {
-  margin-top: 25px;
-}
-
-.expanded-unscheduled h2 {
-  margin-bottom: 8px;
-}
-
-.expanded-unscheduled p {
-  color: #666;
-}
-
-.expanded-unscheduled-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.expanded-unscheduled-item {
+.expanded-itinerary-error {
+  flex: 0 0 auto;
+  margin: 4px 8px;
   padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: #f7f7f7;
+  border-radius: 5px;
+  color: #a12626;
+  background: #fdeaea;
+  font-size: 13px;
 }
 
-/* Smaller screens. */
+/* ==========================================
+   RESPONSIVE ADJUSTMENTS
+========================================== */
 
-@media (max-width: 700px) {
-  .expanded-itinerary {
-    padding: 12px;
+@media (max-width: 900px) {
+  .week-header-row,
+  .week-timeline-row {
+    grid-template-columns: 48px repeat(7, minmax(0, 1fr));
   }
 
-  .expanded-itinerary-header {
-    align-items: flex-start;
-    flex-direction: column;
+  .week-day-header {
+    font-size: 10px;
   }
 
-  .itinerary-day-navigation {
-    width: 100%;
+  .week-hour-label {
+    font-size: 9px;
   }
 
-  .itinerary-day-navigation button {
-    flex: 1;
+  .week-event {
+    padding: 3px;
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .week-header-row,
+  .week-timeline-row {
+    grid-template-columns: 42px repeat(7, minmax(0, 1fr));
   }
 
-  .week-scroll {
-    max-height: calc(100vh - 300px);
+  .week-day-header {
+    font-size: 9px;
+  }
+
+  .week-hour-label {
+    font-size: 8px;
+  }
+
+  .week-event {
+    padding: 2px;
+    font-size: 1.05rem;
+  }
+
+  .itinerary-nav-button {
+    width: 19px;
+    font-size: 21px;
   }
 }

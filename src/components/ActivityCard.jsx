@@ -19,7 +19,7 @@ import "./ActivityCard.css";
  * @param {Function} props.onSave - Callback used to save activity changes.
  * @returns {JSX.Element} The rendered activity card.
  */
-function ActivityCard({ activity, onSave }) {
+function ActivityCard({ activity, onSave, onScheduleTypeChange }) {
   const description = activity.description ?? {};
 
   const [expanded, setExpanded] = useState(false);
@@ -265,6 +265,33 @@ function ActivityCard({ activity, onSave }) {
     return "Not scheduled";
   }
 
+  /**
+ * Changes whether this activity uses a fixed calendar date or a trip-day
+ * assignment.
+ *
+ * @param {Event} event - The checkbox change event.
+ * @returns {Promise<void>}
+ */
+async function handleFixedDateChange(event) {
+  const useFixedDate = event.target.checked;
+
+  if (!onScheduleTypeChange) {
+    setError("Changing the scheduling type is not configured.");
+    return;
+  }
+
+  setSaving(true);
+  setError("");
+
+  try {
+    await onScheduleTypeChange(activity, useFixedDate);
+  } catch (err) {
+    setError(err.message || "Unable to change scheduling type.");
+  } finally {
+    setSaving(false);
+  }
+}
+
   const [googlePicture, setGooglePicture] = useState(null);
 
   // If the activity has no picture, use the place's main photo from Google
@@ -409,9 +436,21 @@ function ActivityCard({ activity, onSave }) {
             )}
           </div>
 
-          <p>
-            <strong>Schedule:</strong> {formatDate()}
-          </p>
+          <div className="activity-schedule-field">
+            <p>
+              <strong>Schedule:</strong> {formatDate()}
+            </p>
+
+            <label className="activity-fixed-date-option">
+              <input
+                type="checkbox"
+                checked={activity.fixedDate != null}
+                onChange={handleFixedDateChange}
+                disabled={saving}
+              />
+              <span>Fixed date</span>
+            </label>
+          </div>
 
           <p>
             <strong>Start:</strong> {activity.startTime || "Not set"}
