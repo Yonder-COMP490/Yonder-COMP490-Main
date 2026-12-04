@@ -1,38 +1,48 @@
 package com.yonder.backend.models;
 
-/**
- * Class name: Profile
- * Date: 11/12/2026
- * Programmer: Christian Bartle
- * Description: Represents a user's profile and corresponds to a row in the
- * database's profiles table. The user ID is the profile's primary key and
- * references the associated user.
- *
- * Functions:
- * - Profile(): Creates an empty Profile object.
- * - Profile(Long, String, String, String, String): Creates a Profile with
- *   the provided user ID, first name, last name, bio, and avatar URL. Currently
- *   gets created with most fields as null as there is no profile update yet.
- * - "Getters" return each field's value; "setters" update the corresponding field.
- *
- * Data structures:
- * - Stores the user ID as Long and the profile details as String values.
- *   This class creates objects that act as a data container for profile
- *   information, since the java backend cant work with database rows directly.
- */
-public class Profile {
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "profiles")
+public class Profile {
+    //Mapings are 1 to 1 directly using @Column.
+    
+    @Id
+    @Column(name = "user_id")
     private Long userId;
+
+    //to handle foreign key contrain of userId
+    @MapsId 
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+    //
+
+    @Column(name = "first_name", length = 100)
     private String firstName;
+
+    @Column(name = "last_name", length = 100)
     private String lastName;
+
+    @Column(name = "bio", columnDefinition = "TEXT")
     private String bio;
+
+    @Column(name = "avatar_url", length = 512)
     private String avatarUrl;
 
-    public Profile() {
+    protected Profile() {
     }
 
-    public Profile(Long userId, String firstName, String lastName, String bio, String avatarUrl) {
-        this.userId = userId;
+
+    //Mostly the same as the regular Profile.java
+    public Profile(User user, String firstName, String lastName, String bio, String avatarUrl) {
+        this.user = user;
         this.firstName = firstName;
         this.lastName = lastName;
         this.bio = bio;
@@ -43,8 +53,12 @@ public class Profile {
         return userId;
     }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public String getFirstName() {
