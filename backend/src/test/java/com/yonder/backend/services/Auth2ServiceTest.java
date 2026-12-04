@@ -54,7 +54,7 @@ class Auth2ServiceTest {
     private JwtService jwtService;
 
     @InjectMocks
-    private Auth2Service authService;
+    private AuthService authService;
 
     private RegisterRequest registerRequest;
 

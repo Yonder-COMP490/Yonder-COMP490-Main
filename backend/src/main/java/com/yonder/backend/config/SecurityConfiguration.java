@@ -13,6 +13,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.http.HttpMethod; //So the SecurityConfiguration can use HttpMethod.GET to secure the /api/categories/me endpoint.
 
 @Configuration
 @EnableWebSecurity
@@ -32,6 +33,7 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.GET, "/api/categories/me").authenticated() // Secure the /api/categories/me endpoint since it wont work without a JWT. The /api/** below left it open by default, so here I am blocking it. */
                         .requestMatchers(
                                 "/api/**",
                                 "/api/auth/**",

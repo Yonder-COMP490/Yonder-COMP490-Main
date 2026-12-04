@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
-public class Auth2Service {
+public class AuthService {
     private final UserRepository userRepository;
     private final ProfileRepository profileRepository;
     private final PasswordEncoder encryptPassword;
@@ -29,7 +29,7 @@ public class Auth2Service {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
-    public Auth2Service(UserRepository userRepository, ProfileRepository profileRepository,
+    public AuthService(UserRepository userRepository, ProfileRepository profileRepository,
             PasswordEncoder encryptPassword, CategorieRepository categorieRepository, JwtService jwtService,
             AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;

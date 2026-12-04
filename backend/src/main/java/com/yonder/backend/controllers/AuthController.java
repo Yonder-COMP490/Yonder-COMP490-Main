@@ -3,7 +3,7 @@ package com.yonder.backend.controllers;
 import com.yonder.backend.dto.AuthResponse;
 import com.yonder.backend.dto.LoginRequest;
 import com.yonder.backend.dto.RegisterRequest;
-import com.yonder.backend.services.Auth2Service;
+import com.yonder.backend.services.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "http://localhost:5173") //needed or it wont accept the front end.
 
 public class AuthController {
-    private final Auth2Service auth2Service;
+    private final AuthService auth2Service;
 
-    public AuthController(Auth2Service auth2Service) {
+    public AuthController(AuthService auth2Service) {
         this.auth2Service = auth2Service;
     }
 
