@@ -401,7 +401,7 @@
   color: #92a993;
 }
 
-.home-profile-menu button {
+.home-profile-menu a,.home-profile-menu button {
   background: transparent;
   border: none;
   color: #264235;

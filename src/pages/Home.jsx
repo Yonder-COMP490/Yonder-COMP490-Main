@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import CreateTripForm from "../components/CreateTripForm";
 import "./Home.css";
 
@@ -102,6 +102,7 @@ function formatTripDates(startDate, endDate) {
  * @version 1.0
  */
 function Home() {
+  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [trips, setTrips] = useState([]);
   const [tripLoading, setTripLoading] = useState(true);
@@ -207,6 +208,7 @@ function Home() {
   }
 
   const displayName = username || "Traveler";
+  
 
   function handleLogout() {
     sessionStorage.removeItem("accessToken");
@@ -250,11 +252,13 @@ function Home() {
                   onClick={() => setProfileOpen((open) => !open)}
                 >
                   ☰
-                </button>
-
-                {profileOpen && (
+                </button> 
+                {// here is the drop down menu //
+                 profileOpen && ( 
                   <div className="home-profile-menu">
-                    {/* onClick={handleLogout} add to button below */}
+                   <button type="button" onClick={() => {setProfileOpen(false);navigate("/profile");}}>
+                      My Profile
+                   </button>
                     <button type="button" onClick={handleLogout}>
                       Log Out
                     </button>

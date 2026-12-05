@@ -1,0 +1,20 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap");
+
+.yonder-profile {
+  min-height: 100vh;
+  background: #f9f8f4;
+  color: #254235;
+  font-family: "DM Sans", sans-serif;
+}
+
+.yonder-profile * {
+  box-sizing: border-box;
+}
+
+.yonder-profile h1,
+.yonder-profile h2,
+.yonder-profile h3,
+.home-logo {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
+}
