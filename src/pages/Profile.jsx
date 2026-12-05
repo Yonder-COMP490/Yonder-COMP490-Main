@@ -16,7 +16,6 @@ export default function Profile() {
   const [isLoggedIn, setIsLoggedIn] = useState(() =>
     Boolean(sessionStorage.getItem("accessToken")),
   );
-
   useEffect(() => {// Create an AbortController to allow us to cancel the fetch request if the component unmounts(user clicks away from the profile page) before the request completes. 
     const controller = new AbortController();
 
@@ -67,7 +66,6 @@ export default function Profile() {
     loadProfile();// Call the loadProfile function to fetch the profile data when the component mounts.
     return () => controller.abort();
   }, []);
-
 
     //This part is copied from the home.jsx, so the navigation is the same. It would be better to set it up as a component that both use so any changes would be made to both, but I dont want to mess too much with Home for now.
   function handleLogout() {
@@ -184,15 +182,37 @@ export default function Profile() {
       <div className="yonder-profile"> 
         {header}
         <main className="profile">
-            <h1>
-            {[profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
-                "Your Profile"}
-            </h1>
-            <p>Email: {profile.email}</p>
-            <p>{profile.bio || "No bio added yet."}</p>
-            {profile.avatarUrl && (
-            <img src={profile.avatarUrl} alt="Profile avatar" />
-            )}
+        <div className="profile-heading">
+            <div className="profile-avatar">
+              <img
+                src={profile.avatarUrl || "/DefaultAvatar.jpg"} //image under public
+                alt={profile.avatarUrl ? "Profile avatar" : "Default profile avatar"}
+              />
+            </div>
+          <h1>
+              {[profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
+              "Your Profile"}
+          </h1>
+          
+        </div>
+            <h1>Basic Information</h1>
+            <div>
+                <p><strong>Name</strong></p>
+                <p>{[profile.firstName, profile.lastName].filter(Boolean).join(" ")||
+                "No name added yet." }</p>
+            </div>
+            <div>
+                <p><strong>Email</strong></p>            
+                <p>Email: {profile.email}</p>
+            </div>
+            <div>
+                <p><strong>About me</strong></p>
+                <p>{profile.bio || "No bio added yet."}</p>
+            </div>
+            <button className="blueButton profile-edit-button" type="button">
+              Edit Profile
+            </button>
+        
         </main>
       </div>
     </>
