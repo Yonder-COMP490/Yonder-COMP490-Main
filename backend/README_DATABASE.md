@@ -59,11 +59,24 @@ JWT_ENABLED=true
 JWT_SECRET_KEY=your_base64_encoded_random_secret
 ```
 
-Generate a fresh Base64-encoded JWT secret with at least 32 random bytes; do not use the example text above as the actual key. Keep the `.env` file private and do not commit it. JWT is disabled by default; setting `JWT_ENABLED=true` enables it. The backend loads `DB_` and `JWT_` values from `.env` at startup. These can also be supplied as environment variables.
+Generate a fresh Base64-encoded JWT secret with at least 32 random bytes; do not use the example text above as the actual key. Keep the `.env` file private and do not commit it. JWT is disabled by default; setting `JWT_ENABLED=true` enables it. The backend loads `DB_`, `JWT_`, and `CLOUDINARY_` values from `.env` at startup. These can also be supplied as environment variables.
 
 ## Initialize the database
-
 Create the `yonder` database first, then run `src/main/resources/init.sql` once against it using pgAdmin's Query Tool or `psql`. The script creates the tables; it does not create the database and is not run automatically when the backend starts.
+
+## Cloudinary avatar uploads
+
+Add these values to `backend/.env` to enable signed avatar uploads:
+
+```dotenv
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+```
+
+Keep the API secret private. The backend returns a short-lived upload signature;
+the frontend sends the image directly to Cloudinary and saves the returned
+`secure_url` with the profile.
 
 ## Build and test
 

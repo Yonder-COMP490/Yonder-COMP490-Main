@@ -7,10 +7,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 import com.yonder.backend.dto.AuthResponse;
+import com.yonder.backend.dto.CloudinaryUploadSignatureResponse;
 import com.yonder.backend.dto.ProfileResponse;
 import com.yonder.backend.dto.ProfileUpdateRequest;
 import com.yonder.backend.dto.RegisterRequest;
 import com.yonder.backend.models.User;
+import com.yonder.backend.services.CloudinarySignatureService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import org.springframework.http.ResponseEntity;
@@ -29,9 +31,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 public class ProfileController {
     private final ProfileRepository profileRepository;
+    private final CloudinarySignatureService cloudinarySignatureService;
 
-public ProfileController(ProfileRepository profileRepository) {
+public ProfileController(
+    ProfileRepository profileRepository,
+    CloudinarySignatureService cloudinarySignatureService
+) {
     this.profileRepository = profileRepository;
+    this.cloudinarySignatureService = cloudinarySignatureService;
 }
 
     @Operation(security = @SecurityRequirement(name = "bearerAuth"))
@@ -50,17 +57,33 @@ public ProfileController(ProfileRepository profileRepository) {
     }
 
     @Operation(security = @SecurityRequirement(name = "bearerAuth"))
+    @PostMapping("/me/avatar-upload-signature")
+    public ResponseEntity<CloudinaryUploadSignatureResponse> createAvatarUploadSignature(
+        @AuthenticationPrincipal User user
+    ) {
+        return ResponseEntity.ok(
+            cloudinarySignatureService.createAvatarUploadSignature(user.getUserId()));
+    }
+
+    @Operation(security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping("/me/update")
     public ResponseEntity<ProfileUpdateRequest> updateProfile(
         @AuthenticationPrincipal User user, //we get the user from the JWT token, which is passed in the header of the request. The other endpoints work like this too.
         @RequestBody ProfileUpdateRequest updateRequest) {
         return profileRepository.findById(user.getUserId())
-            .map(profile -> ResponseEntity.ok(
-                new ProfileUpdateRequest(
-                    profile.getFirstName(),
-                    profile.getLastName(),
-                    profile.getBio(),
-                    profile.getAvatarUrl())))
+            .map(profile -> {
+                profile.setFirstName(updateRequest.getFirstName());
+                profile.setLastName(updateRequest.getLastName());
+                profile.setBio(updateRequest.getBio());
+                profile.setAvatarUrl(updateRequest.getAvatarUrl());
+                profileRepository.save(profile);
+                return ResponseEntity.ok(
+                    new ProfileUpdateRequest(
+                        profile.getFirstName(),
+                        profile.getLastName(),
+                        profile.getBio(),
+                        profile.getAvatarUrl()));
+            })
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

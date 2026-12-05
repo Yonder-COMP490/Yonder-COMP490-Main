@@ -31,8 +31,10 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf.disable())
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/api/profile/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/categories/me").authenticated() // Secure the /api/categories/me endpoint since it wont work without a JWT. The /api/** below left it open by default, so here I am blocking it. */
                         .requestMatchers(
                                 "/api/**",

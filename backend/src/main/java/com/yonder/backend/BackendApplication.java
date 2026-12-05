@@ -13,7 +13,9 @@ public class BackendApplication {
 				.load()
 				.entries()
 				.stream()
-				.filter(entry -> entry.getKey().startsWith("DB_") || entry.getKey().startsWith("JWT_"))
+				.filter(entry -> entry.getKey().startsWith("DB_")
+					|| entry.getKey().startsWith("JWT_")
+					|| entry.getKey().startsWith("CLOUDINARY_"))
 				.forEach(entry -> {
 					if (System.getProperty(entry.getKey()) == null) {
 						System.setProperty(entry.getKey(), entry.getValue());

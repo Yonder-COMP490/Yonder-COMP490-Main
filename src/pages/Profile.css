@@ -38,6 +38,15 @@
   gap: 20px;
 }
 
+.profile-avatar-column {
+  display: flex;
+  flex: 0 0 196px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
 .profile-avatar {
   width: 196px;
   height: 196px;
@@ -59,6 +68,59 @@
   margin: 30px 0 0;
 }
 
+.profile-image-upload {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed #789184;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.profile-image-upload input {
+  width: 100%;
+  font: inherit;
+}
+
+.profile-edit-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.profile-name-fields {
+  display: flex;
+  gap: 12px;
+}
+
+.profile-name-fields label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+
+.profile-edit-form input,
+.profile-edit-form textarea {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #aeb9b0;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.profile-edit-form textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.profile-field {
+  margin-bottom: 12px;
+}
+
 .blueButton {
   color: blue;
   
@@ -66,6 +128,31 @@
 
 }
 
-.profile-edit-button {
-  margin: auto 0 0 auto;
+.profile-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.profile-edit-actions button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.profile-cancel-button {
+  border: 1px solid #aeb9b0;
+  background: white;
+  color: inherit;
+}
+
+.profile-edit-error {
+  color: #b42318;
+}
+
+.profile-edit-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }

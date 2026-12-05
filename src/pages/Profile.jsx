@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import "./Home.css";
@@ -12,6 +12,17 @@ export default function Profile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [editForm, setEditForm] = useState({
+    firstName: "",
+    lastName: "",
+    bio: "",
+  });
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const avatarPreviewRef = useRef(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(() =>
     Boolean(sessionStorage.getItem("accessToken")),
@@ -66,6 +77,160 @@ export default function Profile() {
     loadProfile();// Call the loadProfile function to fetch the profile data when the component mounts.
     return () => controller.abort();
   }, []);
+
+  useEffect(() => () => {
+    if (avatarPreviewRef.current) {
+      URL.revokeObjectURL(avatarPreviewRef.current);
+    }
+  }, []);
+
+  function startEditing(event) {
+    event.preventDefault();
+    setEditForm({
+      firstName: profile.firstName || "",
+      lastName: profile.lastName || "",
+      bio: profile.bio || "",
+    });
+    setEditError("");
+    setIsEditing(true);
+  }
+
+  function clearAvatarSelection() {
+    if (avatarPreviewRef.current) {
+      URL.revokeObjectURL(avatarPreviewRef.current);
+      avatarPreviewRef.current = null;
+    }
+    setAvatarFile(null);
+    setAvatarPreview("");
+  }
+
+  function selectAvatarFile(file) {
+    if (!file) return;
+    setEditError("");
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setEditError("Choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setEditError("Choose an image smaller than 5 MB.");
+      return;
+    }
+
+    if (avatarPreviewRef.current) {
+      URL.revokeObjectURL(avatarPreviewRef.current);
+    }
+    const previewUrl = URL.createObjectURL(file);
+    avatarPreviewRef.current = previewUrl;
+    setAvatarFile(file);
+    setAvatarPreview(previewUrl);
+  }
+
+  function handleAvatarDrop(event) {
+    event.preventDefault();
+    selectAvatarFile(event.dataTransfer.files[0]);
+  }
+
+  async function uploadAvatar(file, token) {
+    const signatureResponse = await fetch(
+      `${API_BASE}/profile/me/avatar-upload-signature`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+
+    if (!signatureResponse.ok) {
+      throw new Error(
+        `Could not prepare image upload (HTTP ${signatureResponse.status}).`,
+      );
+    }
+
+    const signature = await signatureResponse.json();
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("api_key", signature.apiKey);
+    formData.append("timestamp", String(signature.timestamp));
+    formData.append("signature", signature.signature);
+    formData.append("folder", signature.folder);
+    formData.append("public_id", signature.publicId);
+    formData.append("allowed_formats", signature.allowedFormats);
+    formData.append("overwrite", String(signature.overwrite));
+
+    const uploadResponse = await fetch(
+      `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
+      { method: "POST", body: formData },
+    );
+    const uploadResult = await uploadResponse.json();
+
+    if (!uploadResponse.ok) {
+      throw new Error(
+        uploadResult.error?.message || "Cloudinary image upload failed.",
+      );
+    }
+    if (!uploadResult.secure_url) {
+      throw new Error("Cloudinary did not return a secure image URL.");
+    }
+
+    return uploadResult.secure_url;
+  }
+
+  async function handleProfileSave(event) {
+    event.preventDefault();
+    const token = sessionStorage.getItem("accessToken");
+    if (!token) {
+      setEditError("Please sign in to update your profile.");
+      return;
+    }
+
+    setIsSaving(true);
+    setEditError("");
+    try {
+      const avatarUrl = avatarFile
+        ? await uploadAvatar(avatarFile, token)
+        : profile.avatarUrl;
+      const response = await fetch(`${API_BASE}/profile/me/update`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ...editForm, avatarUrl }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("Your session is invalid or expired. Please sign in again.");
+        }
+        throw new Error(`Could not save your profile (HTTP ${response.status}).`);
+      }
+
+      const updatedProfile = await response.json();
+      setProfile((currentProfile) => ({
+        ...currentProfile,
+        firstName: updatedProfile.firstName,
+        lastName: updatedProfile.lastName,
+        bio: updatedProfile.bio,
+        avatarUrl: updatedProfile.avatarUrl,
+      }));
+      setIsEditing(false);
+      clearAvatarSelection();
+    } catch (requestError) {
+      setEditError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not save your profile.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  function cancelEditing() {
+    setIsEditing(false);
+    setEditError("");
+    clearAvatarSelection();
+  }
 
     //This part is copied from the home.jsx, so the navigation is the same. It would be better to set it up as a component that both use so any changes would be made to both, but I dont want to mess too much with Home for now.
   function handleLogout() {
@@ -182,37 +347,138 @@ export default function Profile() {
       <div className="yonder-profile"> 
         {header}
         <main className="profile">
-        <div className="profile-heading">
-            <div className="profile-avatar">
-              <img
-                src={profile.avatarUrl || "/DefaultAvatar.jpg"} //image under public
-                alt={profile.avatarUrl ? "Profile avatar" : "Default profile avatar"}
-              />
+          <div className="profile-heading">
+            <div className="profile-avatar-column">
+              <div className="profile-avatar">
+                <img
+                  src={avatarPreview || profile.avatarUrl || "/DefaultAvatar.jpg"}
+                  alt={
+                    avatarPreview
+                      ? "Selected profile avatar"
+                      : profile.avatarUrl
+                        ? "Profile avatar"
+                        : "Default profile avatar"
+                  }
+                />
+              </div>
+              {isEditing && (
+                <label
+                  className="profile-image-upload"
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={handleAvatarDrop}
+                >
+                  <span>
+                    {avatarFile
+                      ? `${avatarFile.name} selected`
+                      : "Drop an image here or choose a file"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(event) => {
+                      selectAvatarFile(event.target.files[0]);
+                      event.target.value = "";
+                    }}
+                  />
+                </label>
+              )}
             </div>
-          <h1>
-              {[profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
-              "Your Profile"}
-          </h1>
-          
-        </div>
+            <h1>
+              {[isEditing ? editForm.firstName : profile.firstName,
+                isEditing ? editForm.lastName : profile.lastName]
+                .filter(Boolean)
+                .join(" ") || "Your Profile"}
+            </h1>
+          </div>
+
+          <form className="profile-edit-form" onSubmit={handleProfileSave}>
             <h1>Basic Information</h1>
-            <div>
-                <p><strong>Name</strong></p>
-                <p>{[profile.firstName, profile.lastName].filter(Boolean).join(" ")||
-                "No name added yet." }</p>
+            <div className="profile-field">
+              <p><strong>Name</strong></p>
+              {isEditing ? (
+                <div className="profile-name-fields">
+                  <label>
+                    First name
+                    <input
+                      name="firstName"
+                      type="text"
+                      maxLength={100}
+                      autoComplete="given-name"
+                      value={editForm.firstName}
+                      onChange={(event) =>
+                        setEditForm((current) => ({
+                          ...current,
+                          firstName: event.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                  <label>
+                    Last name
+                    <input
+                      name="lastName"
+                      type="text"
+                      maxLength={100}
+                      autoComplete="family-name"
+                      value={editForm.lastName}
+                      onChange={(event) =>
+                        setEditForm((current) => ({
+                          ...current,
+                          lastName: event.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                </div>
+              ) : (
+                <p>{[profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
+                  "No name added yet."}</p>
+              )}
             </div>
-            <div>
-                <p><strong>Email</strong></p>            
-                <p>Email: {profile.email}</p>
+            <div className="profile-field">
+              <p><strong>Email</strong></p>
+              <p>Email: {profile.email}</p>
             </div>
-            <div>
-                <p><strong>About me</strong></p>
+            <div className="profile-field">
+              <p><strong>About me</strong></p>
+              {isEditing ? (
+                <textarea
+                  name="bio"
+                  rows={4}
+                  value={editForm.bio}
+                  onChange={(event) =>
+                    setEditForm((current) => ({
+                      ...current,
+                      bio: event.target.value,
+                    }))
+                  }
+                />
+              ) : (
                 <p>{profile.bio || "No bio added yet."}</p>
+              )}
             </div>
-            <button className="blueButton profile-edit-button" type="button">
-              Edit Profile
-            </button>
-        
+            {editError && <p className="profile-edit-error" role="alert">{editError}</p>}
+            <div className="profile-edit-actions">
+              {isEditing && (
+                <button
+                  className="profile-cancel-button"
+                  type="button"
+                  disabled={isSaving}
+                  onClick={cancelEditing}
+                >
+                  Cancel
+                </button>
+              )}
+              <button
+                className="blueButton profile-edit-button"
+                type={isEditing ? "submit" : "button"}
+                disabled={isSaving}
+                onClick={isEditing ? undefined : startEditing}
+              >
+                {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Profile"}
+              </button>
+            </div>
+          </form>
         </main>
       </div>
     </>
