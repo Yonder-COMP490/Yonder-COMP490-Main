@@ -1,3 +1,4 @@
+
 /**
  * Class name: ActivityContext
  * Date: 09/20/2026
@@ -7,6 +8,7 @@
  * and functions for creating, updating, deleting, refreshing, and
  * retrieving map marker data for activities.
  */
+
 import {
   createContext,
   useContext,
@@ -18,7 +20,27 @@ import ActivityAPI from "../api/ActivityAPI";
 
 const ActivityContext = createContext();
 
-export function ActivityProvider({ children, tripId = 1 }) {
+/**
+ * Checks whether a valid trip ID has been provided.
+ *
+ * @param {number|string} tripId the selected trip ID
+ * @returns {boolean} whether the ID is valid
+ */
+function hasValidTripId(tripId) {
+  if (
+    tripId === null ||
+    tripId === undefined ||
+    String(tripId).trim() === ""
+  ) {
+    return false;
+  }
+
+  const id = Number(tripId);
+
+  return Number.isInteger(id) && id > 0;
+}
+
+export function ActivityProvider({ children, tripId }) {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,6 +49,10 @@ export function ActivityProvider({ children, tripId = 1 }) {
    * Reloads activities belonging to the selected trip.
    */
   async function refreshActivities() {
+    if (!hasValidTripId(tripId)) {
+      throw new Error("A valid trip must be selected.");
+    }
+
     try {
       const data = await ActivityAPI.getAll(tripId);
 
@@ -41,15 +67,22 @@ export function ActivityProvider({ children, tripId = 1 }) {
   }
 
   /**
-   * Loads the correct activities whenever the trip changes.
+   * Loads the correct activities whenever the selected trip changes.
    */
   useEffect(() => {
     let cancelled = false;
 
     async function loadActivities() {
-      setLoading(true);
       setActivities([]);
       setError("");
+
+      if (!hasValidTripId(tripId)) {
+        setLoading(false);
+        setError("No valid trip selected.");
+        return;
+      }
+
+      setLoading(true);
 
       try {
         const data = await ActivityAPI.getAll(tripId);
@@ -114,10 +147,10 @@ export function ActivityProvider({ children, tripId = 1 }) {
   }
 
   /**
-   * Changes the activity's scheduling mode.
+   * Changes the activity's scheduling mode for the selected trip.
    *
-   * The current backend supports this operation
-   * through the legacy endpoint for trip 1.
+   * Updates shared activity state with the scheduling information
+   * returned by the backend.
    */
   async function switchScheduleType(id, useFixedDate) {
     const updated = await ActivityAPI.switchScheduleType(
