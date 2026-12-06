@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import CreateTripForm from "../components/CreateTripForm";
+import TripCoverImage from "../components/TripCoverImage";
 import "./Home.css";
 
 const API_BASE = "http://localhost:8080/api";
@@ -317,10 +318,10 @@ function Home() {
                     aria-label={`Open ${trip.name} dashboard`}
                   >
                     <div className="home-trip-image">
-                      <img
-                        src={getTripImage(trip)}
+                      <TripCoverImage
+                        location={trip.location}
+                        fallback={getTripImage(trip)}
                         alt={`${trip.name} destination`}
-                        loading="lazy"
                       />
 
                       <span className="home-trip-status">
