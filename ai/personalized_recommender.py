@@ -4,6 +4,30 @@ import json
 from ai.preference_model import predict_user_profile, ratings
 from ai.google_places import search_places
 
+def calculate_place_score(place, m=100, C=4.0):
+    """Calculate a weighted score based on rating and review count."""
+    rating = place.get("rating") or 0
+    reviews = place.get("review_count") or 0
+
+    if rating <= 0 or reviews <= 0:
+        return 0.0
+
+    score = (reviews * rating + m * C) / (reviews + m)
+
+    return score
+
+def matches_destination(place, destination):
+    """Check whether the place address matches the destination."""
+
+    address = (place.get("address") or "").casefold()
+
+    destination_parts = [
+        part.strip().casefold()
+        for part in destination.split(",")
+        if part.strip()
+	 ] 
+
+    return bool(destination_parts) and all(part in address for part in destination_parts)
 
 def get_top_categories(preferences, top_n=5):
     """Return the highest-rated categories for a user."""
@@ -31,7 +55,7 @@ def get_top_categories(preferences, top_n=5):
     return top_categories
 
 def recommend_places(preferences, destination,
-                     top_n=5, places_per_category=3):
+                     top_n=5, places_per_category=5):
     """Recommend real places based on user preferences."""
 
     top_categories = get_top_categories(preferences, top_n)
@@ -42,19 +66,33 @@ def recommend_places(preferences, destination,
 # end
 
     recommendations = []
-
+    selected_ids = set()
     for category, score in top_categories.items():
 
         # Build a Google Places search query
         query = f"{category.replace('_', ' ')} in {destination}"
 
         places = search_places(query, places_per_category)
-
-        for place in places:
+        places = [
+            place for place in places
+            if matches_destination(place, destination)
+		  ]
+        
+		#   Rank places by weighted rating
+        ranked_places = sorted(places, key=calculate_place_score, reverse=True)
+        for place in ranked_places:
+            # Skip previously selected places
+            if place["id"] in selected_ids:
+                continue
+            
             place["category"] = category
             place["preference_score"] = float(score)
+            place["place_score"] = calculate_place_score(place)
 
             recommendations.append(place)
+            selected_ids.add(place["id"])
+
+            break
 
     return recommendations
 

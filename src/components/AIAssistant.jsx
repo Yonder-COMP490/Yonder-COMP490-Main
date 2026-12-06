@@ -29,6 +29,33 @@ function AIAssistant() {
     setIsLoading(true);
 
     try {
+      const token = sessionStorage.getItem("accessToken");
+
+      let preferences = null;
+
+      if (token) {
+        const preferencesResponse = await fetch(
+          "http://localhost:8080/api/categories/me",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        if (preferencesResponse.ok) {
+          preferences = await preferencesResponse.json();
+        } else {
+          console.error(
+            "Failed to load preferences:",
+            preferencesResponse.status,
+          );
+        }
+      }
+
+      console.log("User preferences:", preferences);
+
       const response = await fetch("http://localhost:8000/chat", {
         method: "POST",
         headers: {
@@ -38,15 +65,8 @@ function AIAssistant() {
           message: newMessage.text,
           // temporary set up
           destination: "Singapore,Singapore",
-          preferences: {
-            museums: 5,
-            restaurants: 5,
-            beaches: 3,
-            parks: 4,
-            malls: 4,
-          },
-          personalized: true,
-          // end
+          preferences: preferences,
+          personalized: preferences !== null,
         }),
       });
 
