@@ -19,40 +19,47 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Manages the original sample trip and a collection of independently
- * identified trips, including their activities, housing, and budget items.
- * Stores trips in a LinkedHashMap for keyed lookup and insertion order.
+ * Manages all trips and their associated activities, housing bookings,
+ * and budget items.
+ *
+ * Trips are stored in memory and accessed exclusively through their
+ * unique trip IDs. Each trip maintains its own collections and child IDs.
  *
  * @author R. Sommerhauser
  * @author A. Garcia
- * @version 1.0
+ * @version 2.0
  */
 @Component
 public class TripManager {
 
-    // Original sample trip, retained for backward compatibility.
-    private final Trip trip;
-
-    // All trips stored in memory, indexed by their unique IDs.
+    /**
+     * Stores all trips, indexed by their unique IDs.
+     * LinkedHashMap preserves insertion order.
+     */
     private final Map<Integer, Trip> trips = new LinkedHashMap<>();
 
+    /**
+     * Initializes the trip manager with sample development data.
+     */
     public TripManager() {
-        trip = createSampleTrip();
-        trips.put(trip.getId(), trip);
+        Trip sampleTrip = createSampleTrip();
+        trips.put(sampleTrip.getId(), sampleTrip);
     }
 
     // ============================================================
-    // SAMPLE TRIP
+    // SAMPLE DATA
     // ============================================================
 
     /**
-     * Creates and initializes a sample trip with example activities and
-     * housing bookings for development and testing purposes.
+     * Creates a sample trip for development and testing.
      *
-     * @return the newly created sample trip
+     * The sample trip is stored in the same collection as all other trips
+     * and has no special behavior.
+     *
+     * @return the initialized sample trip
      */
     private Trip createSampleTrip() {
-        Trip newTrip = new Trip(
+        Trip sampleTrip = new Trip(
             1,
             "Japan Trip",
             LocalDate.of(2027, 4, 1),
@@ -60,7 +67,7 @@ public class TripManager {
             "USD"
         );
 
-        newTrip.addActivity(new Activity(
+        sampleTrip.addActivity(new Activity(
             1,
             new Description(
                 "Visit a Kyoto Temple",
@@ -79,7 +86,7 @@ public class TripManager {
             )
         ));
 
-        newTrip.addHousingBooking(new HousingBooking(
+        sampleTrip.addHousingBooking(new HousingBooking(
             1,
             new Description(
                 "Kyoto Hotel",
@@ -99,144 +106,41 @@ public class TripManager {
             )
         ));
 
-        return newTrip;
+        return sampleTrip;
     }
 
     // ============================================================
-    // LEGACY TRIP MANAGEMENT
-    // ============================================================
-
-    /**
-     * Returns the original sample trip.
-     *
-     * @return the sample trip
-     */
-    public Trip getTrip() {
-        return trip;
-    }
-
-    /**
-     * Updates the current trip's basic information, duration, and trip sections.
-     * Preserves the existing trip object and its associated activities,
-     * housing bookings, and budget items.
-     *
-     * @param updated the trip containing the updated information
-     * @return the updated trip
-     */
-    public synchronized Trip updateTrip(Trip updated) {
-        trip.setName(updated.getName());
-        trip.setStartDate(updated.getStartDate());
-        trip.setPreferredCurrency(updated.getPreferredCurrency());
-        trip.setLocation(updated.getLocation());
-        trip.setNumberOfTravelers(updated.getNumberOfTravelers());
-        trip.setTargetBudget(updated.getTargetBudget());
-
-        trip.setDaysAndTripSections(
-            updated.getDays(),
-            updated.getTripSections()
-        );
-
-        return trip;
-    }
-
-    // ============================================================
-    // MULTI-TRIP MANAGEMENT
+    // TRIP MANAGEMENT
     // ============================================================
 
     /**
      * Returns all trips currently stored in memory.
      *
-     * @return list of trips
+     * @return a list of trips in insertion order
      */
     public synchronized List<Trip> getTrips() {
         return new ArrayList<>(trips.values());
     }
 
     /**
-     * Retrieves a trip by its unique identifier.
+     * Retrieves a trip using its unique identifier.
      *
-     * @param id trip ID
-     * @return matching trip or null
+     * @param tripId the ID of the requested trip
+     * @return the matching trip, or null if it does not exist
      */
-    public synchronized Trip getTripById(int id) {
-        return trips.get(id);
-    }
-
-    /**
-     * Deletes a trip and its associated in-memory data.
-     *
-     * The legacy sample trip is protected until the
-     * remaining legacy endpoints are migrated.
-     *
-     * @param tripId ID of the trip to delete
-     * @return true if the trip was deleted
-     * @throws IllegalArgumentException if deleting the sample trip
-     */
-    public synchronized boolean deleteTrip(int tripId) {
-        if (tripId == trip.getId()) {
-            throw new IllegalArgumentException(
-                "The original sample trip cannot be deleted yet."
-            );
-        }
-
-        return trips.remove(tripId) != null;
-    }
-
-    /**
-     * Updates the selected trip without changing other trips.
-     * Preserves the trip object and its activities, housing, and budget items.
-     *
-     * @param tripId the identifier of the trip to update
-     * @param updated the updated trip information
-     * @return the updated trip
-     * @throws IllegalArgumentException if the update is invalid
-     */
-    public synchronized Trip updateTrip(int tripId, Trip updated) {
-        Trip selectedTrip = requireTrip(tripId);
-
-        if (updated == null || updated.getId() != tripId) {
-            throw new IllegalArgumentException(
-                "Trip ID does not match the requested trip."
-            );
-        }
-
-        if (updated.getName() == null || updated.getName().isBlank()) {
-            throw new IllegalArgumentException("Trip name is required.");
-        }
-
-        if (updated.getStartDate() == null) {
-            throw new IllegalArgumentException("Trip start date is required.");
-        }
-
-        if (updated.getDays() < 1) {
-            throw new IllegalArgumentException(
-                "Trip must be at least one day long."
-            );
-        }
-
-        selectedTrip.setName(updated.getName());
-        selectedTrip.setStartDate(updated.getStartDate());
-        selectedTrip.setPreferredCurrency(updated.getPreferredCurrency());
-        selectedTrip.setLocation(updated.getLocation());
-        selectedTrip.setNumberOfTravelers(updated.getNumberOfTravelers());
-        selectedTrip.setTargetBudget(updated.getTargetBudget());
-        selectedTrip.setDaysAndTripSections(
-            updated.getDays(),
-            updated.getTripSections()
-        );
-
-        return selectedTrip;
+    public synchronized Trip getTripById(int tripId) {
+        return trips.get(tripId);
     }
 
     /**
      * Creates a new trip and assigns its unique identifier.
      *
-     * The updated Trip model uses a duration in days
-     * rather than storing an end date.
+     * The requested trip's ID is ignored. A new ID is generated based
+     * on the IDs currently stored in the collection.
      *
-     * @param requested requested trip information
-     * @return newly created trip
-     * @throws IllegalArgumentException if the trip name, start date, or duration is invalid
+     * @param requested the requested trip information
+     * @return the newly created trip
+     * @throws IllegalArgumentException if the trip information is invalid
      */
     public synchronized Trip createTrip(Trip requested) {
         if (requested == null ||
@@ -275,46 +179,166 @@ public class TripManager {
         );
 
         newTrip.setLocation(requested.getLocation());
-        newTrip.setNumberOfTravelers(requested.getNumberOfTravelers());
-        newTrip.setTargetBudget(requested.getTargetBudget());
+        newTrip.setNumberOfTravelers(
+            requested.getNumberOfTravelers()
+        );
+        newTrip.setTargetBudget(
+            requested.getTargetBudget()
+        );
 
         trips.put(newTrip.getId(), newTrip);
 
         return newTrip;
     }
 
+    /**
+     * Updates an existing trip without changing its associated child data.
+     *
+     * @param tripId the ID of the trip to update
+     * @param updated the updated trip information
+     * @return the updated trip
+     * @throws IllegalArgumentException if the trip does not exist
+     *         or the updated information is invalid
+     */
+    public synchronized Trip updateTrip(
+        int tripId,
+        Trip updated
+    ) {
+        Trip selectedTrip = requireTrip(tripId);
+
+        if (updated == null || updated.getId() != tripId) {
+            throw new IllegalArgumentException(
+                "Trip ID does not match the requested trip."
+            );
+        }
+
+        if (updated.getName() == null ||
+            updated.getName().isBlank()) {
+
+            throw new IllegalArgumentException(
+                "Trip name is required."
+            );
+        }
+
+        if (updated.getStartDate() == null) {
+            throw new IllegalArgumentException(
+                "Trip start date is required."
+            );
+        }
+
+        if (updated.getDays() < 1) {
+            throw new IllegalArgumentException(
+                "Trip must be at least one day long."
+            );
+        }
+
+        selectedTrip.setName(updated.getName().trim());
+        selectedTrip.setStartDate(updated.getStartDate());
+        selectedTrip.setPreferredCurrency(
+            updated.getPreferredCurrency()
+        );
+        selectedTrip.setLocation(updated.getLocation());
+        selectedTrip.setNumberOfTravelers(
+            updated.getNumberOfTravelers()
+        );
+        selectedTrip.setTargetBudget(
+            updated.getTargetBudget()
+        );
+
+        selectedTrip.setDaysAndTripSections(
+            updated.getDays(),
+            updated.getTripSections()
+        );
+
+        return selectedTrip;
+    }
+
+    /**
+     * Deletes a trip and all data associated with it.
+     *
+     * Any trip can be deleted, including the original sample trip.
+     *
+     * @param tripId the ID of the trip to delete
+     * @return true if the trip was deleted, otherwise false
+     */
+    public synchronized boolean deleteTrip(int tripId) {
+        return trips.remove(tripId) != null;
+    }
+
     // ============================================================
-    // LEGACY ACTIVITY METHODS
+    // ACTIVITY MANAGEMENT
     // ============================================================
 
     /**
-     * Assigns a unique identifier to an activity and adds it to the trip.
+     * Adds an activity to the specified trip.
      *
+     * Activity IDs are generated independently within each trip.
+     *
+     * @param tripId the ID of the trip receiving the activity
      * @param activity the activity to add
      * @return the newly added activity
+     * @throws IllegalArgumentException if the trip does not exist
      */
-    public Activity addActivity(Activity activity) {
-        activity.setId(nextActivityId());
-        trip.addActivity(activity);
+    public synchronized Activity addActivity(
+        int tripId,
+        Activity activity
+    ) {
+        Trip selectedTrip = requireTrip(tripId);
+
+        if (activity == null) {
+            throw new IllegalArgumentException(
+                "Activity information is required."
+            );
+        }
+
+        int nextId = selectedTrip.getActivities()
+            .stream()
+            .mapToInt(Activity::getId)
+            .max()
+            .orElse(0) + 1;
+
+        activity.setId(nextId);
+        selectedTrip.addActivity(activity);
+
         return activity;
     }
 
     /**
-     * Finds and replaces an existing activity with the updated activity.
-     * Preserves the original identifier and attaches the updated activity
-     * to the current trip's starting date.
+     * Updates an activity within the specified trip.
      *
-     * @param id the identifier of the activity to update
-     * @param updated the activity containing the updated information
-     * @return the updated activity, or null if no matching activity exists
+     * Preserves the activity's existing ID and attaches its scheduling
+     * information to the selected trip's start date.
+     *
+     * @param tripId the ID of the trip containing the activity
+     * @param activityId the ID of the activity to update
+     * @param updated the replacement activity information
+     * @return the updated activity, or null if it does not exist
+     * @throws IllegalArgumentException if the trip does not exist
      */
-    public Activity updateActivity(int id, Activity updated) {
-        for (int i = 0; i < trip.getActivities().size(); i++) {
-            if (trip.getActivities().get(i).getId() == id) {
-                updated.setId(id);
-                updated.attachToTrip(trip.getStartDate());
+    public synchronized Activity updateActivity(
+        int tripId,
+        int activityId,
+        Activity updated
+    ) {
+        Trip selectedTrip = requireTrip(tripId);
 
-                trip.getActivities().set(i, updated);
+        if (updated == null) {
+            throw new IllegalArgumentException(
+                "Activity information is required."
+            );
+        }
+
+        List<Activity> activities = selectedTrip.getActivities();
+
+        for (int i = 0; i < activities.size(); i++) {
+            if (activities.get(i).getId() == activityId) {
+                updated.setId(activityId);
+                updated.attachToTrip(
+                    selectedTrip.getStartDate()
+                );
+
+                activities.set(i, updated);
+
                 return updated;
             }
         }
@@ -323,49 +347,56 @@ public class TripManager {
     }
 
     /**
-     * Removes the activity with the specified identifier from the trip.
+     * Removes an activity from the specified trip.
      *
-     * @param id the identifier of the activity to remove
-     * @return true if an activity was removed, false if no matching activity exists
+     * @param tripId the ID of the trip containing the activity
+     * @param activityId the ID of the activity to remove
+     * @return true if the activity was removed, otherwise false
+     * @throws IllegalArgumentException if the trip does not exist
      */
-    public boolean removeActivity(int id) {
-        int previousSize = trip.getActivities().size();
+    public synchronized boolean removeActivity(
+        int tripId,
+        int activityId
+    ) {
+        Trip selectedTrip = requireTrip(tripId);
 
-        trip.removeActivity(id);
+        int previousSize = selectedTrip.getActivities().size();
 
-        return trip.getActivities().size() < previousSize;
-    }
+        selectedTrip.removeActivity(activityId);
 
-    private int nextActivityId() {
-        return trip.getActivities()
-            .stream()
-            .mapToInt(Activity::getId)
-            .max()
-            .orElse(0) + 1;
+        return selectedTrip.getActivities().size() < previousSize;
     }
 
     /**
-     * Finds an activity and switches its scheduling method between
-     * fixed-date scheduling and trip-day scheduling. Uses the current
-     * trip's starting date when converting between scheduling methods.
+     * Switches an activity between fixed-date and trip-day scheduling.
      *
-     * @param id the identifier of the activity to update
-     * @param useFixedDate true to use fixed-date scheduling,
-     * false to use trip-day scheduling
-     * @return the updated activity, or null if no matching activity exists
+     * Uses the selected trip's start date when converting between
+     * scheduling methods.
+     *
+     * @param tripId the ID of the trip containing the activity
+     * @param activityId the ID of the activity to update
+     * @param useFixedDate true for fixed-date scheduling,
+     *                     false for trip-day scheduling
+     * @return the updated activity, or null if it does not exist
+     * @throws IllegalArgumentException if the trip does not exist
      */
-    public Activity switchActivityScheduleType(
-        int id,
+    public synchronized Activity switchActivityScheduleType(
+        int tripId,
+        int activityId,
         boolean useFixedDate
     ) {
-        for (Activity activity : trip.getActivities()) {
-            if (activity.getId() == id) {
+        Trip selectedTrip = requireTrip(tripId);
+
+        for (Activity activity : selectedTrip.getActivities()) {
+            if (activity.getId() == activityId) {
                 activity.switchScheduleType(
                     useFixedDate,
-                    trip.getStartDate()
+                    selectedTrip.getStartDate()
                 );
 
-                activity.attachToTrip(trip.getStartDate());
+                activity.attachToTrip(
+                    selectedTrip.getStartDate()
+                );
 
                 return activity;
             }
@@ -383,6 +414,7 @@ public class TripManager {
      * @param newStartTime the new starting time
      * @param newEndTime the new ending time
      * @return the updated activity, or null if it does not exist
+     * @throws IllegalArgumentException if the trip does not exist
      */
     public synchronized Activity moveActivity(
         int tripId,
@@ -410,177 +442,15 @@ public class TripManager {
     }
 
     // ============================================================
-    // TRIP-SPECIFIC ACTIVITY METHODS
-    // ============================================================
-
-    /**
-     * Adds an activity to the specified trip.
-     * Assigns an identifier unique within that trip's activity collection.
-     *
-     * @param tripId the identifier of the trip
-     * @param activity the activity to add
-     * @return the newly added activity
-     * @throws IllegalArgumentException if the trip does not exist
-     */
-    public synchronized Activity addActivity(
-        int tripId,
-        Activity activity
-    ) {
-        Trip selectedTrip = requireTrip(tripId);
-
-        int nextId = selectedTrip.getActivities()
-            .stream()
-            .mapToInt(Activity::getId)
-            .max()
-            .orElse(0) + 1;
-
-        activity.setId(nextId);
-        selectedTrip.addActivity(activity);
-
-        return activity;
-    }
-
-    /**
-     * Replaces an activity in the specified trip while preserving its identifier.
-     * Reattaches the updated activity to the selected trip's starting date.
-     *
-     * @param tripId the identifier of the trip
-     * @param activityId the identifier of the activity to update
-     * @param updated the replacement activity
-     * @return the updated activity, or null if the activity does not exist
-     * @throws IllegalArgumentException if the trip does not exist
-     */
-    public synchronized Activity updateActivity(
-        int tripId,
-        int activityId,
-        Activity updated
-    ) {
-        Trip selectedTrip = requireTrip(tripId);
-
-        List<Activity> activities = selectedTrip.getActivities();
-
-        for (int i = 0; i < activities.size(); i++) {
-            if (activities.get(i).getId() == activityId) {
-                updated.setId(activityId);
-                updated.attachToTrip(
-                    selectedTrip.getStartDate()
-                );
-
-                activities.set(i, updated);
-
-                return updated;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Removes an activity from the specified trip without affecting other trips.
-     *
-     * @param tripId the identifier of the trip
-     * @param activityId the identifier of the activity to remove
-     * @return true if an activity was removed, otherwise false
-     * @throws IllegalArgumentException if the trip does not exist
-     */
-    public synchronized boolean removeActivity(
-        int tripId,
-        int activityId
-    ) {
-        Trip selectedTrip = requireTrip(tripId);
-
-        int previousSize =
-            selectedTrip.getActivities().size();
-
-        selectedTrip.removeActivity(activityId);
-
-        return selectedTrip.getActivities().size()
-            < previousSize;
-    }
-
-    // ============================================================
-    // LEGACY HOUSING METHODS
-    // ============================================================
-
-    /**
-     * Assigns a unique identifier to a housing booking and adds it to the trip.
-     *
-     * @param housing the housing booking to add
-     * @return the newly added housing booking
-     */
-    public HousingBooking addHousingBooking(
-        HousingBooking housing
-    ) {
-        housing.setId(nextHousingId());
-        trip.addHousingBooking(housing);
-
-        return housing;
-    }
-
-    /**
-     * Finds and replaces an existing housing booking with the updated booking.
-     * Preserves the original identifier and refreshes its calculated schedule
-     * using the booking's assigned trip section.
-     *
-     * @param id the identifier of the housing booking to update
-     * @param updated the housing booking containing the updated information
-     * @return the updated housing booking, or null if no matching booking exists
-     */
-    public HousingBooking updateHousingBooking(
-        int id,
-        HousingBooking updated
-    ) {
-        List<HousingBooking> bookings =
-            trip.getHousingBookings();
-
-        for (int i = 0; i < bookings.size(); i++) {
-            if (bookings.get(i).getId() == id) {
-                updated.setId(id);
-
-                bookings.set(i, updated);
-
-                trip.setHousingBookings(bookings);
-
-                return updated;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Removes the housing booking with the specified identifier from the trip.
-     *
-     * @param id the identifier of the housing booking to remove
-     * @return true if a booking was removed, false if no matching booking exists
-     */
-    public boolean removeHousingBooking(int id) {
-        int previousSize =
-            trip.getHousingBookings().size();
-
-        trip.removeHousingBooking(id);
-
-        return trip.getHousingBookings().size()
-            < previousSize;
-    }
-
-    private int nextHousingId() {
-        return trip.getHousingBookings()
-            .stream()
-            .mapToInt(HousingBooking::getId)
-            .max()
-            .orElse(0) + 1;
-    }
-
-    // ============================================================
-    // TRIP-SPECIFIC HOUSING METHODS
+    // HOUSING MANAGEMENT
     // ============================================================
 
     /**
      * Adds a housing booking to the specified trip.
-     * Assigns an identifier unique within that trip's housing collection.
      *
-     * @param tripId the identifier of the trip
+     * Housing IDs are generated independently within each trip.
+     *
+     * @param tripId the ID of the trip receiving the booking
      * @param housing the housing booking to add
      * @return the newly added housing booking
      * @throws IllegalArgumentException if the trip does not exist
@@ -590,6 +460,12 @@ public class TripManager {
         HousingBooking housing
     ) {
         Trip selectedTrip = requireTrip(tripId);
+
+        if (housing == null) {
+            throw new IllegalArgumentException(
+                "Housing information is required."
+            );
+        }
 
         int nextId = selectedTrip.getHousingBookings()
             .stream()
@@ -604,14 +480,15 @@ public class TripManager {
     }
 
     /**
-     * Replaces a housing booking in the specified trip while retaining its ID.
-     * Updates the trip's housing collection through the Trip model, which
-     * recalculates section-based booking dates and durations as applicable.
+     * Updates a housing booking within the specified trip.
      *
-     * @param tripId the identifier of the trip
-     * @param housingId the identifier of the booking to update
-     * @param updated the replacement housing booking
-     * @return the updated booking, or null if the booking does not exist
+     * Preserves the existing booking ID and refreshes the trip's housing
+     * collection through the Trip model.
+     *
+     * @param tripId the ID of the trip containing the booking
+     * @param housingId the ID of the booking to update
+     * @param updated the replacement booking information
+     * @return the updated booking, or null if it does not exist
      * @throws IllegalArgumentException if the trip does not exist
      */
     public synchronized HousingBooking updateHousingBooking(
@@ -621,13 +498,18 @@ public class TripManager {
     ) {
         Trip selectedTrip = requireTrip(tripId);
 
+        if (updated == null) {
+            throw new IllegalArgumentException(
+                "Housing information is required."
+            );
+        }
+
         List<HousingBooking> bookings =
             selectedTrip.getHousingBookings();
 
         for (int i = 0; i < bookings.size(); i++) {
             if (bookings.get(i).getId() == housingId) {
                 updated.setId(housingId);
-
                 bookings.set(i, updated);
 
                 selectedTrip.setHousingBookings(bookings);
@@ -642,9 +524,9 @@ public class TripManager {
     /**
      * Removes a housing booking from the specified trip.
      *
-     * @param tripId the identifier of the trip
-     * @param housingId the identifier of the booking to remove
-     * @return true if a booking was removed, otherwise false
+     * @param tripId the ID of the trip containing the booking
+     * @param housingId the ID of the booking to remove
+     * @return true if the booking was removed, otherwise false
      * @throws IllegalArgumentException if the trip does not exist
      */
     public synchronized boolean removeHousingBooking(
@@ -663,78 +545,15 @@ public class TripManager {
     }
 
     // ============================================================
-    // LEGACY BUDGET METHODS
-    // ============================================================
-
-    /**
-     * Assigns a unique identifier to a budget item and adds it to the trip.
-     *
-     * @param item the budget item to add
-     * @return the newly added budget item
-     */
-    public BudgetItem addBudgetItem(BudgetItem item) {
-        item.setId(nextBudgetItemId());
-        trip.addBudgetItem(item);
-
-        return item;
-    }
-
-    /**
-     * Finds and replaces an existing budget item with the updated item.
-     * Preserves the original identifier.
-     *
-     * @param id the identifier of the budget item to update
-     * @param updated the budget item containing the updated information
-     * @return the updated budget item, or null if no matching item exists
-     */
-    public BudgetItem updateBudgetItem(
-        int id,
-        BudgetItem updated
-    ) {
-        for (int i = 0; i < trip.getBudgetItems().size(); i++) {
-            if (trip.getBudgetItems().get(i).getId() == id) {
-                updated.setId(id);
-
-                trip.getBudgetItems().set(i, updated);
-
-                return updated;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Removes the budget item with the specified identifier from the trip.
-     *
-     * @param id the identifier of the budget item to remove
-     * @return true if a budget item was removed, false if no matching item exists
-     */
-    public boolean removeBudgetItem(int id) {
-        int previousSize = trip.getBudgetItems().size();
-
-        trip.removeBudgetItem(id);
-
-        return trip.getBudgetItems().size() < previousSize;
-    }
-
-    private int nextBudgetItemId() {
-        return trip.getBudgetItems()
-            .stream()
-            .mapToInt(BudgetItem::getId)
-            .max()
-            .orElse(0) + 1;
-    }
-
-    // ============================================================
-    // TRIP-SPECIFIC BUDGET METHODS
+    // BUDGET MANAGEMENT
     // ============================================================
 
     /**
      * Adds a budget item to the specified trip.
-     * Assigns an identifier unique within that trip's budget collection.
      *
-     * @param tripId the identifier of the trip
+     * Budget item IDs are generated independently within each trip.
+     *
+     * @param tripId the ID of the trip receiving the item
      * @param item the budget item to add
      * @return the newly added budget item
      * @throws IllegalArgumentException if the trip does not exist
@@ -744,6 +563,12 @@ public class TripManager {
         BudgetItem item
     ) {
         Trip selectedTrip = requireTrip(tripId);
+
+        if (item == null) {
+            throw new IllegalArgumentException(
+                "Budget item information is required."
+            );
+        }
 
         int nextId = selectedTrip.getBudgetItems()
             .stream()
@@ -758,12 +583,14 @@ public class TripManager {
     }
 
     /**
-     * Replaces a budget item in the specified trip while preserving its ID.
+     * Updates a budget item within the specified trip.
      *
-     * @param tripId the identifier of the trip
-     * @param itemId the identifier of the budget item to update
+     * Preserves the existing budget item ID.
+     *
+     * @param tripId the ID of the trip containing the item
+     * @param itemId the ID of the item to update
      * @param updated the replacement budget item
-     * @return the updated item, or null if the budget item does not exist
+     * @return the updated item, or null if it does not exist
      * @throws IllegalArgumentException if the trip does not exist
      */
     public synchronized BudgetItem updateBudgetItem(
@@ -773,13 +600,17 @@ public class TripManager {
     ) {
         Trip selectedTrip = requireTrip(tripId);
 
-        List<BudgetItem> items =
-            selectedTrip.getBudgetItems();
+        if (updated == null) {
+            throw new IllegalArgumentException(
+                "Budget item information is required."
+            );
+        }
+
+        List<BudgetItem> items = selectedTrip.getBudgetItems();
 
         for (int i = 0; i < items.size(); i++) {
             if (items.get(i).getId() == itemId) {
                 updated.setId(itemId);
-
                 items.set(i, updated);
 
                 return updated;
@@ -792,8 +623,8 @@ public class TripManager {
     /**
      * Removes a budget item from the specified trip.
      *
-     * @param tripId the identifier of the trip
-     * @param itemId the identifier of the budget item to remove
+     * @param tripId the ID of the trip containing the item
+     * @param itemId the ID of the item to remove
      * @return true if the item was removed, otherwise false
      * @throws IllegalArgumentException if the trip does not exist
      */
@@ -803,13 +634,11 @@ public class TripManager {
     ) {
         Trip selectedTrip = requireTrip(tripId);
 
-        int previousSize =
-            selectedTrip.getBudgetItems().size();
+        int previousSize = selectedTrip.getBudgetItems().size();
 
         selectedTrip.removeBudgetItem(itemId);
 
-        return selectedTrip.getBudgetItems().size()
-            < previousSize;
+        return selectedTrip.getBudgetItems().size() < previousSize;
     }
 
     // ============================================================
@@ -817,10 +646,10 @@ public class TripManager {
     // ============================================================
 
     /**
-     * Returns an existing trip or throws an exception.
+     * Retrieves a trip or throws an exception if it does not exist.
      *
-     * @param tripId selected trip ID
-     * @return matching trip
+     * @param tripId the ID of the requested trip
+     * @return the matching trip
      * @throws IllegalArgumentException if the trip does not exist
      */
     private Trip requireTrip(int tripId) {

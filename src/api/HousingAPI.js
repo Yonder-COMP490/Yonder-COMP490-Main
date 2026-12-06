@@ -1,13 +1,21 @@
 /**
  * Class name: HousingAPI
- * Date: 10/14/2026
+ * Date: 12/2/2026
  * Programmer: Ryan Sommerhauser
  * Description: Handles API requests for retrieving, creating, updating,
  * and deleting housing bookings. Serializes housing data to match the
  * backend model and supports both trip-section and fixed-date scheduling.
  */
+
 const API_BASE = "http://localhost:8080/api/trips";
 
+/**
+ * Validates a trip ID and returns its trip-specific API URL.
+ *
+ * @param {number|string} tripId - The selected trip ID.
+ * @returns {string} The trip-specific API URL.
+ * @throws {Error} If the trip ID is invalid.
+ */
 function tripUrl(tripId) {
   const id = Number(tripId);
 
@@ -19,8 +27,28 @@ function tripUrl(tripId) {
 }
 
 /**
+ * Validates a housing booking ID.
+ *
+ * @param {number|string} id - The housing booking ID.
+ * @returns {number} The validated ID.
+ * @throws {Error} If the ID is invalid.
+ */
+function validateHousingId(id) {
+  const housingId = Number(id);
+
+  if (!Number.isInteger(housingId) || housingId < 1) {
+    throw new Error("A valid housing ID is required.");
+  }
+
+  return housingId;
+}
+
+/**
  * Converts frontend housing data into the structure
- * expected by the updated Java HousingBooking model.
+ * expected by the backend HousingBooking model.
+ *
+ * @param {Object} housing - The housing booking to serialize.
+ * @returns {Object} The formatted housing booking data.
  */
 function serializeHousing(housing) {
   const description =
@@ -65,10 +93,7 @@ function serializeHousing(housing) {
           ? housing.description
           : ""),
       notes: description.notes ?? housing.notes ?? "",
-      picture:
-        description.picture ??
-        housing.picture ??
-        null,
+      picture: description.picture ?? housing.picture ?? null,
     },
 
     location: {
@@ -117,13 +142,19 @@ function serializeHousing(housing) {
 class HousingAPI {
   /**
    * Retrieves housing bookings for a selected trip.
+   *
+   * @param {number|string} tripId - The selected trip ID.
+   * @returns {Promise<Array>} The trip's housing bookings.
+   * @throws {Error} If the request fails or the trip ID is invalid.
    */
-  async getAll(tripId = 1) {
+  async getAll(tripId) {
     const response = await fetch(tripUrl(tripId));
 
     if (!response.ok) {
+      const details = await response.text();
+
       throw new Error(
-        `Failed to load housing bookings (${response.status}).`
+        `Failed to load housing bookings (${response.status}): ${details}`
       );
     }
 
@@ -133,18 +164,20 @@ class HousingAPI {
 
   /**
    * Adds a housing booking to a selected trip.
+   *
+   * @param {Object} housing - The housing booking to add.
+   * @param {number|string} tripId - The selected trip ID.
+   * @returns {Promise<Object>} The created housing booking.
+   * @throws {Error} If the request fails or the trip ID is invalid.
    */
-  async add(housing, tripId = 1) {
-    const response = await fetch(
-      `${tripUrl(tripId)}/housing`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(serializeHousing(housing)),
-      }
-    );
+  async add(housing, tripId) {
+    const response = await fetch(`${tripUrl(tripId)}/housing`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(serializeHousing(housing)),
+    });
 
     if (!response.ok) {
       const details = await response.text();
@@ -159,10 +192,18 @@ class HousingAPI {
 
   /**
    * Updates a housing booking in a selected trip.
+   *
+   * @param {number|string} id - The housing booking ID.
+   * @param {Object} housing - The updated housing booking.
+   * @param {number|string} tripId - The selected trip ID.
+   * @returns {Promise<Object>} The updated housing booking.
+   * @throws {Error} If the request fails or an ID is invalid.
    */
-  async update(id, housing, tripId = 1) {
+  async update(id, housing, tripId) {
+    const housingId = validateHousingId(id);
+
     const response = await fetch(
-      `${tripUrl(tripId)}/housing/${id}`,
+      `${tripUrl(tripId)}/housing/${housingId}`,
       {
         method: "PUT",
         headers: {
@@ -170,7 +211,7 @@ class HousingAPI {
         },
         body: JSON.stringify({
           ...serializeHousing(housing),
-          id,
+          id: housingId,
         }),
       }
     );
@@ -188,10 +229,17 @@ class HousingAPI {
 
   /**
    * Deletes a housing booking from a selected trip.
+   *
+   * @param {number|string} id - The housing booking ID.
+   * @param {number|string} tripId - The selected trip ID.
+   * @returns {Promise<void>}
+   * @throws {Error} If the request fails or an ID is invalid.
    */
-  async remove(id, tripId = 1) {
+  async remove(id, tripId) {
+    const housingId = validateHousingId(id);
+
     const response = await fetch(
-      `${tripUrl(tripId)}/housing/${id}`,
+      `${tripUrl(tripId)}/housing/${housingId}`,
       {
         method: "DELETE",
       }
@@ -201,7 +249,7 @@ class HousingAPI {
       const details = await response.text();
 
       throw new Error(
-        `Failed to remove housing (${response.status}).`
+        `Failed to remove housing (${response.status}): ${details}`
       );
     }
   }

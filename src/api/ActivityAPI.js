@@ -1,3 +1,4 @@
+
 /**
  * Class name: ActivityAPI
  * Date: 10/12/2026
@@ -6,11 +7,16 @@
  * and deleting trip activities. Also supports switching an activity
  * between trip-day and fixed-date scheduling.
  */
+
 const API_BASE = "http://localhost:8080/api/trips";
 
-// Legacy endpoint retained for existing scheduling functionality.
-const LEGACY_API_URL = "http://localhost:8080/api/trip";
-
+/**
+ * Builds the base URL for a selected trip.
+ *
+ * @param {number} tripId the selected trip ID
+ * @returns {string} the selected trip's API URL
+ * @throws {Error} if the trip ID is invalid
+ */
 function tripUrl(tripId) {
   const id = Number(tripId);
 
@@ -85,8 +91,11 @@ function serializeActivity(activity) {
 class ActivityAPI {
   /**
    * Retrieves activities belonging to a selected trip.
+   *
+   * @param {number} tripId the selected trip ID
+   * @returns {Promise<Array>} the trip's activities
    */
-  async getAll(tripId = 1) {
+  async getAll(tripId) {
     const response = await fetch(tripUrl(tripId));
 
     if (!response.ok) {
@@ -96,13 +105,18 @@ class ActivityAPI {
     }
 
     const trip = await response.json();
+
     return trip.activities ?? [];
   }
 
   /**
    * Adds an activity to a selected trip.
+   *
+   * @param {Object} activity the activity to create
+   * @param {number} tripId the selected trip ID
+   * @returns {Promise<Object>} the created activity
    */
-  async add(activity, tripId = 1) {
+  async add(activity, tripId) {
     const response = await fetch(
       `${tripUrl(tripId)}/activities`,
       {
@@ -127,8 +141,13 @@ class ActivityAPI {
 
   /**
    * Updates an activity belonging to a selected trip.
+   *
+   * @param {number} id the activity ID
+   * @param {Object} activity the updated activity
+   * @param {number} tripId the selected trip ID
+   * @returns {Promise<Object>} the updated activity
    */
-  async update(id, activity, tripId = 1) {
+  async update(id, activity, tripId) {
     const response = await fetch(
       `${tripUrl(tripId)}/activities/${id}`,
       {
@@ -156,8 +175,11 @@ class ActivityAPI {
 
   /**
    * Deletes an activity from a selected trip.
+   *
+   * @param {number} id the activity ID
+   * @param {number} tripId the selected trip ID
    */
-  async remove(id, tripId = 1) {
+  async remove(id, tripId) {
     const response = await fetch(
       `${tripUrl(tripId)}/activities/${id}`,
       {
@@ -175,21 +197,21 @@ class ActivityAPI {
   }
 
   /**
-   * Changes an activity's scheduling mode.
+   * Changes an activity's scheduling mode for the selected trip.
    *
-   * This legacy endpoint currently applies to the
-   * original sample trip only.
+   * @param {number} id the activity ID
+   * @param {boolean} useFixedDate true for fixed-date scheduling,
+   * false for trip-day scheduling
+   * @param {number} tripId the selected trip ID
+   * @returns {Promise<Object>} the updated activity
    */
-  async switchScheduleType(id, useFixedDate, tripId = 1) {
-    if (Number(tripId) !== 1) {
-      throw new Error(
-        "Switching activity schedule types is not yet supported for additional trips."
-      );
-    }
+  async switchScheduleType(id, useFixedDate, tripId) {
+    const params = new URLSearchParams({
+      useFixedDate: String(useFixedDate),
+    });
 
     const response = await fetch(
-      `${LEGACY_API_URL}/activities/${id}/schedule` +
-        `?useFixedDate=${useFixedDate}`,
+      `${tripUrl(tripId)}/activities/${id}/schedule-type?${params}`,
       {
         method: "PATCH",
       }
@@ -208,8 +230,15 @@ class ActivityAPI {
 
   /**
    * Moves or resizes an activity while preserving its scheduling mode.
+   *
+   * @param {number} id the activity ID
+   * @param {string} date the new calendar date
+   * @param {string} startTime the new starting time
+   * @param {string} endTime the new ending time
+   * @param {number} tripId the selected trip ID
+   * @returns {Promise<Object>} the updated activity
    */
-  async moveDateTime(id, date, startTime, endTime, tripId = 1) {
+  async moveDateTime(id, date, startTime, endTime, tripId) {
     const params = new URLSearchParams({
       date,
       startTime,

@@ -17,36 +17,44 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import com.yonder.backend.dto.AuthResponse;
 import com.yonder.backend.dto.LoginRequest;
 import com.yonder.backend.dto.RegisterRequest;
-import com.yonder.backend.models.User2;
-import com.yonder.backend.repositories.Categorie2Repository;
-import com.yonder.backend.repositories.Profile2Repository;
-import com.yonder.backend.repositories.User2Repository;
+import com.yonder.backend.models.User;
+import com.yonder.backend.repositories.CategorieRepository;
+import com.yonder.backend.repositories.ProfileRepository;
+import com.yonder.backend.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 class Auth2ServiceTest {
 
     @Mock
-    private User2Repository userRepository;
+    private UserRepository userRepository;
 
     @Mock
-    private Profile2Repository profileRepository;
+    private ProfileRepository profileRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
-    private Categorie2Repository categorieRepository;
+    private AuthenticationManager authenticationManager;
+
+    @Mock
+    private CategorieRepository categorieRepository;
 
     @Mock
     private JwtService jwtService;
 
     @InjectMocks
-    private Auth2Service authService;
+    private AuthService authService;
 
     private RegisterRequest registerRequest;
 
@@ -85,7 +93,7 @@ class Auth2ServiceTest {
     @Test
     void EmailInUse() {
         when(userRepository.findByEmail("test@example.com"))
-                .thenReturn(Optional.of(new User2("test@example.com", "existing-hash")));
+                .thenReturn(Optional.of(new User("test@example.com", "existing-hash")));
 
         AuthException exception = assertThrows(
                 AuthException.class,
@@ -138,22 +146,22 @@ class Auth2ServiceTest {
     void registerSuccess() {
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.empty());
         when(passwordEncoder.encode("password123")).thenReturn("encoded-password");
-        when(userRepository.save(any(User2.class))).thenAnswer(invocation -> {
-            User2 savedUser = invocation.getArgument(0);
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User savedUser = invocation.getArgument(0);
             savedUser.setUserId(42L);
             return savedUser;
         });
-        when(jwtService.generateToken("test@example.com")).thenReturn("test-token");
+        when(jwtService.generateToken(any(UserDetails.class))).thenReturn("test-token");
 
         AuthResponse response = authService.register(registerRequest);
 
         assertEquals(42L, response.getUserId());
         assertEquals("User Successfully registered", response.getMessage());
         assertEquals("test-token", response.getAccessToken());
-        verify(userRepository).save(any(User2.class));
+        verify(userRepository).save(any(User.class));
         verify(profileRepository).save(any());
         verify(categorieRepository).save(any());
-        verify(jwtService).generateToken("test@example.com");
+        verify(jwtService).generateToken(any(UserDetails.class));
     }
 
     /// Login Tests
@@ -163,14 +171,15 @@ class Auth2ServiceTest {
         LoginRequest request = new LoginRequest();
         request.setEmail("missing@example.com");
         request.setPassword("password123");
-        when(userRepository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
+        when(authenticationManager.authenticate(any(Authentication.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
 
         AuthException exception = assertThrows(
                 AuthException.class,
                 () -> authService.login(request));
 
         assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
-        verifyNoInteractions(passwordEncoder, jwtService);
+        verifyNoInteractions(userRepository, passwordEncoder, jwtService);
     }
 
     @Test
@@ -178,15 +187,15 @@ class Auth2ServiceTest {
         LoginRequest request = new LoginRequest();
         request.setEmail("user@example.com");
         request.setPassword("wrongpassword");
-        User2 user = new User2("user@example.com", "stored-hash");
-        when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("wrongpassword", "stored-hash")).thenReturn(false);
+        when(authenticationManager.authenticate(any(Authentication.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
 
         AuthException exception = assertThrows(
                 AuthException.class,
                 () -> authService.login(request));
 
         assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
+        verifyNoInteractions(userRepository, passwordEncoder, jwtService);
     }
 
     @Test
@@ -194,18 +203,19 @@ class Auth2ServiceTest {
         LoginRequest request = new LoginRequest();
         request.setEmail("user@example.com");
         request.setPassword("TruePassword");
-        User2 user = new User2("user@example.com", "stored-hash");
+        User user = new User("user@example.com", "stored-hash");
         user.setUserId(42L);
         when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("TruePassword", "stored-hash")).thenReturn(true);
-        when(jwtService.generateToken("user@example.com")).thenReturn("test-token");
+        when(authenticationManager.authenticate(any(Authentication.class)))
+                .thenReturn(new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
+        when(jwtService.generateToken(any(UserDetails.class))).thenReturn("test-token");
 
         AuthResponse response = authService.login(request);
 
         assertEquals(42L, response.getUserId());
         assertEquals("Login successfull", response.getMessage());
         assertEquals("test-token", response.getAccessToken());
-        verify(passwordEncoder).matches("TruePassword", "stored-hash");
-        verify(jwtService).generateToken("user@example.com");
+        verify(authenticationManager).authenticate(any(Authentication.class));
+        verify(jwtService).generateToken(any(UserDetails.class));
     }
 }
