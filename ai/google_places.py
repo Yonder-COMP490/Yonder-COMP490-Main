@@ -64,7 +64,7 @@ if __name__ == "__main__":
 		print(json.dumps(results, indent=4, ensure_ascii=False))
 
 	except requests.exceptions.RequestException as e:
-		print("Google places API error: {e}")
+		print(f"Google places API error: {e}")
 
 	except ValueError as e:
-		print("f'Error: {e}")
+		print(f"Error: {e}")
