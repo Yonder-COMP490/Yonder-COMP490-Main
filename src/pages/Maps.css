@@ -4,6 +4,8 @@
   gap: 16px;
   height: 85vh;
   padding: 16px;
+  background: #F9F8F4;
+  color: #264235;
 }
 
 .place-list {
@@ -22,8 +24,9 @@
   gap: 16px;
   margin-bottom: 12px;
   padding: 12px 16px;
-  border: 1px solid #ddd;
+  border: 1px solid #A4A8A1;
   border-radius: 12px;
+  background: #FCFBF9;
 }
 
 .place-card img {
@@ -44,8 +47,8 @@
 .rating {
   padding: 2px 6px;
   border-radius: 4px;
-  background: #2e7d32;
-  color: white;
+  background: #2A5544;
+  color: #FCFBF9;
   font-weight: bold;
 }
 
@@ -64,13 +67,16 @@
 .city-search input {
   flex: 1; /* fill the space */
   padding: 8px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid #A4A8A1;
   border-radius: 8px;
 }
 
 .city-search button {
   padding: 8px 16px;
+  border: none;
   border-radius: 8px;
+  background: #2A5544;
+  color: #FCFBF9;
   cursor: pointer;
 }
 
@@ -96,7 +102,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid #A4A8A1;
   border-radius: 8px;
 }
 
@@ -107,9 +113,9 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 6px 12px;
-  background: white;
+  background: #FCFBF9;
   border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 4px rgba(38, 66, 53, 0.4);
   font-size: 14px;
   white-space: nowrap;
 }
@@ -117,31 +123,31 @@
 /* white price bubble on the map */
 .price-pin {
   padding: 4px 8px;
-  background: white;
+  background: #FCFBF9;
   border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 4px rgba(38, 66, 53, 0.4);
   font-weight: bold;
   font-size: 14px;
-  color: #222;
+  color: #264235;
   cursor: pointer;
 }
 
 /* hotels you already clicked: grey bubble */
 .price-pin.visited {
-  background: #e0e0e0;
-  color: #888;
+  background: #F9F8F4;
+  color: #A4A8A1;
 }
 
 /* the picked hotel: dark bubble on the map */
 .price-pin.selected {
-  background: #222;
-  color: white;
+  background: #264235;
+  color: #FCFBF9;
 }
 
-/* the picked hotel: blue outline around its card */
+/* the picked hotel: green outline around its card */
 .place-card.selected {
-  border-color: #1a73e8;
-  box-shadow: 0 0 0 2px #1a73e8;
+  border-color: #2A5544;
+  box-shadow: 0 0 0 2px #2A5544;
 }
 
 /* holds the map, takes the old map width */
@@ -160,9 +166,9 @@
   position: relative;
   width: 220px;
   overflow: hidden; /* keeps the photo inside the rounded corners */
-  background: white;
+  background: #FCFBF9;
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 16px rgba(38, 66, 53, 0.3);
 }
 
 .map-popup img {
@@ -192,17 +198,17 @@
 /* the dates and total on the popup */
 .popup-info .popup-stay {
   font-size: 13px;
-  color: #555;
+  color: #576C60;
 }
 
-/* blue Check availability button */
+/* green Check availability button */
 .popup-book {
   display: block;
   margin-top: 8px;
   padding: 8px;
-  background: #1a73e8;
+  background: #2A5544;
   border-radius: 8px;
-  color: white;
+  color: #FCFBF9;
   font-weight: bold;
   text-align: center;
   text-decoration: none;
@@ -217,7 +223,7 @@
   height: 26px;
   border: none;
   border-radius: 50%;
-  background: white;
+  background: #FCFBF9;
   cursor: pointer;
 }
 
@@ -227,17 +233,17 @@
   width: 100%;
   margin-top: 6px;
   padding: 8px;
-  background: white;
-  border: 2px solid #1a73e8;
+  background: #FCFBF9;
+  border: 2px solid #2A5544;
   border-radius: 8px;
-  color: #1a73e8;
+  color: #2A5544;
   font-weight: bold;
   cursor: pointer;
 }
 
 .popup-added {
   margin: 6px 0 0;
-  color: #188038;
+  color: #2A5544;
   font-weight: bold;
   text-align: center;
 }
@@ -245,6 +251,6 @@
 .popup-add-note {
   margin: 4px 0 0;
   font-size: 12px;
-  color: #5f6368;
+  color: #576C60;
   text-align: center;
 }

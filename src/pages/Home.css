@@ -2,8 +2,8 @@
 
 .yonder-home {
   min-height: 100vh;
-  background: #f9f8f4;
-  color: #254235;
+  background: #F9F8F4;
+  color: #264235;
   font-family: "DM Sans", sans-serif;
 }
 
@@ -20,8 +20,8 @@
 }
 
 .home-header {
-  background: #f9f8f4;
-  border-bottom: 1px solid #e8e8de;
+  background: #F9F8F4;
+  border-bottom: 1px solid #A4A8A1;
 }
 
 .home-header-inner {
@@ -36,7 +36,7 @@
 }
 
 .home-logo {
-  color: #254235;
+  color: #264235;
   font-size: 28px;
   text-decoration: none;
   white-space: nowrap;
@@ -48,7 +48,7 @@
 }
 
 .home-logo-period {
-  color: #72967a;
+  color: #92A993;
 }
 
 .home-navigation {
@@ -62,7 +62,7 @@
   display: flex;
   height: 100%;
   align-items: center;
-  color: #818780;
+  color: #92A993;
   font-size: 13px;
   text-decoration: none;
   border-bottom: 2px solid transparent;
@@ -71,11 +71,11 @@
 
 .home-navigation a:hover,
 .home-navigation a.home-nav-active {
-  color: #254235;
+  color: #264235;
 }
 
 .home-navigation a.home-nav-active {
-  border-bottom-color: #436957;
+  border-bottom-color: #576C60;
 }
 
 .home-account {
@@ -86,7 +86,7 @@
 }
 
 .home-username {
-  color: #667268;
+  color: #576C60;
   font-size: 13px;
 }
 
@@ -95,8 +95,8 @@
   height: 39px;
   border: none;
   border-radius: 50%;
-  background: #2b5544;
-  color: white;
+  background: #2A5544;
+  color: #FCFBF9;
   cursor: pointer;
   font-size: 17px;
 }
@@ -107,10 +107,10 @@
   top: 49px;
   min-width: 150px;
   padding: 8px;
-  background: white;
-  border: 1px solid #e3e5dc;
+  background: #FCFBF9;
+  border: 1px solid #A4A8A1;
   border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 32px rgba(38, 66, 53, 0.08);
   z-index: 10;
 }
 
@@ -118,13 +118,13 @@
   display: block;
   padding: 11px;
   border-radius: 6px;
-  color: #254235;
+  color: #264235;
   text-decoration: none;
   font-size: 13px;
 }
 
 .home-profile-menu a:hover {
-  background: #f2f5ef;
+  background: #F9F8F4;
 }
 
 .home-main {
@@ -139,7 +139,7 @@
 
 .home-eyebrow {
   margin: 0 0 12px;
-  color: #668374;
+  color: #576C60;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -153,7 +153,7 @@
 
 .home-welcome > p:last-child {
   margin: 0;
-  color: #899088;
+  color: #92A993;
   font-size: 14px;
 }
 
@@ -176,7 +176,7 @@
 
 .home-section-header p {
   margin: 0;
-  color: #8a9189;
+  color: #92A993;
   font-size: 13px;
 }
 
@@ -189,9 +189,9 @@
 .home-trip-card,
 .home-destination-card {
   overflow: hidden;
-  border: 1px solid #e4e8df;
+  border: 1px solid #A4A8A1;
   border-radius: 11px;
-  background: #fffefa;
+  background: #FCFBF9;
 }
 
 .home-trip-card {
@@ -204,13 +204,13 @@
 
 .home-trip-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(36, 66, 53, 0.1);
+  box-shadow: 0 12px 28px rgba(38, 66, 53, 0.1);
 }
 
 .home-trip-card:focus-visible,
 .home-navigation a:focus-visible,
 .home-profile-button:focus-visible {
-  outline: 3px solid #7b9e84;
+  outline: 3px solid #92A993;
   outline-offset: 3px;
 }
 
@@ -234,8 +234,8 @@
   left: 13px;
   padding: 7px 11px;
   border-radius: 5px;
-  background: rgba(255, 254, 250, 0.94);
-  color: #355a49;
+  background: rgba(252, 251, 249, 0.94);
+  color: #2A5544;
   font-size: 10px;
   font-weight: 600;
 }
@@ -262,7 +262,7 @@
 
 .home-trip-information > p {
   margin: 7px 0 15px;
-  color: #848d83;
+  color: #92A993;
   font-size: 12px;
 }
 
@@ -270,7 +270,7 @@
   display: flex;
   gap: 15px;
   flex-wrap: wrap;
-  color: #7f897f;
+  color: #92A993;
   font-size: 11px;
 }
 
@@ -281,15 +281,15 @@
   align-items: center;
   justify-content: center;
   padding: 26px;
-  border: 1px dashed #d1dfcb;
+  border: 1px dashed #A4A8A1;
   border-radius: 11px;
-  background: #eef3e9;
+  background: #F9F8F4;
   text-align: center;
 }
 
 .home-create-icon {
   margin-bottom: 18px;
-  color: #91a993;
+  color: #92A993;
   font-size: 50px;
   font-weight: 300;
 }
@@ -302,21 +302,21 @@
 .home-create-trip > p {
   max-width: 180px;
   margin: 0;
-  color: #8b998b;
+  color: #92A993;
   line-height: 1.6;
   font-size: 12px;
 }
 
 .home-coming-soon {
   margin-top: 20px;
-  color: #718e76;
+  color: #576C60;
   font-size: 11px;
   font-weight: 600;
 }
 
 .home-inspiration {
   padding-top: 34px;
-  border-top: 1px solid #e3e5dd;
+  border-top: 1px solid #A4A8A1;
 }
 
 .home-inspiration-grid {
@@ -336,7 +336,7 @@
 
 .home-destination-category {
   margin: 0 0 10px;
-  color: #779581;
+  color: #92A993;
   letter-spacing: 1.2px;
   font-size: 9px;
   font-weight: 700;
@@ -351,7 +351,7 @@
 
 .home-destination-location {
   margin: 0;
-  color: #92998e;
+  color: #92A993;
   font-size: 11px;
 }
 
@@ -361,7 +361,7 @@
 
 .home-loading,
 .home-empty {
-  color: #808b80;
+  color: #92A993;
   font-size: 14px;
 }
 
@@ -371,8 +371,8 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 24px max(24px, calc((100vw - 1200px) / 2));
-  border-top: 1px solid #e4e8df;
-  color: #909a90;
+  border-top: 1px solid #A4A8A1;
+  color: #92A993;
   font-size: 11px;
 }
 
@@ -381,7 +381,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  border: 1px solid #92a993;
+  border: 1px solid #92A993;
   border-radius: 30px;
   white-space: nowrap;
 }
@@ -398,7 +398,7 @@
 }
 
 .home-auth-divider {
-  color: #92a993;
+  color: #92A993;
 }
 
 .home-profile-menu button {
@@ -486,7 +486,7 @@ button.home-create-trip:hover {
 }
 
 button.home-create-trip:focus-visible {
-  outline: 3px solid #4f6f58;
+  outline: 3px solid #576C60;
   outline-offset: 3px;
 }
 
@@ -499,7 +499,7 @@ button.home-create-trip:focus-visible {
   justify-content: center;
   align-items: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(38, 66, 53, 0.55);
 }
 
 .home-modal-content {
@@ -509,11 +509,11 @@ button.home-create-trip:focus-visible {
   max-height: 90vh;
   overflow-y: auto;
   padding: 32px;
-  background: #ffffff;
-  color: #222222;
+  background: #FCFBF9;
+  color: #264235;
   border-radius: 16px;
   box-sizing: border-box;
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 16px 50px rgba(38, 66, 53, 0.2);
 }
 
 .home-modal-close {
@@ -524,7 +524,7 @@ button.home-create-trip:focus-visible {
   background: transparent;
   font-size: 30px;
   cursor: pointer;
-  color: #555555;
+  color: #576C60;
 }
 
 .create-trip-form {
@@ -546,7 +546,7 @@ button.home-create-trip:focus-visible {
 .create-trip-form select {
   width: 100%;
   padding: 12px;
-  border: 1px solid #cccccc;
+  border: 1px solid #A4A8A1;
   border-radius: 8px;
   font: inherit;
   box-sizing: border-box;
@@ -562,15 +562,15 @@ button.home-create-trip:focus-visible {
 .create-trip-actions button {
   padding: 12px 18px;
   border-radius: 8px;
-  border: 1px solid #cccccc;
+  border: 1px solid #A4A8A1;
   cursor: pointer;
   font: inherit;
 }
 
 .create-trip-actions button[type="submit"] {
-  background: #355d46;
-  color: white;
-  border-color: #355d46;
+  background: #2A5544;
+  color: #FCFBF9;
+  border-color: #2A5544;
 }
 
 .create-trip-actions button:disabled {

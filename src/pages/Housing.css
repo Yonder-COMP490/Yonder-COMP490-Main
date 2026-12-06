@@ -9,9 +9,9 @@
 .housing-form {
   min-height: 180px;
   padding: 20px;
-  border: 1px solid #ccc;
+  border: 1px solid #A4A8A1;
   border-radius: 12px;
-  background: white;
+  background: #FCFBF9;
   box-sizing: border-box;
 }
 
@@ -30,20 +30,24 @@
   gap: 10px;
 }
 
-.housing-form input {
-  width: 100%;
-  padding: 8px;
-  font-size: 14px;
-  box-sizing: border-box;
-}
-
+.housing-form input,
 .housing-form select {
   width: 100%;
   padding: 8px;
+  border: 1px solid #A4A8A1;
+  border-radius: 8px;
+  background: #FCFBF9;
+  color: #264235;
   font-size: 14px;
   box-sizing: border-box;
 }
 
 .housing-form button {
   margin-top: auto;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2A5544;
+  color: #FCFBF9;
+  cursor: pointer;
 }
