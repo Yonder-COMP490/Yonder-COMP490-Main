@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
 import "./AIAssistant.css";
 import Yoni from "./Yoni";
 
@@ -7,6 +8,7 @@ function AIAssistant() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const messagesRef = useRef(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (messagesRef.current) {
@@ -14,21 +16,85 @@ function AIAssistant() {
     }
   }, [messages, isOpen]);
 
-  const handleSend = () => {
-    if (message.trim() === "") return;
+  const handleSend = async () => {
+    if (message.trim() === "" || isLoading) return;
 
     const newMessage = {
       sender: "user",
-      text: message,
+      text: message.trim(),
     };
 
-    const yoniReply = {
-      sender: "assistant",
-      text: "Hi! I'm Yoni. Lets plan your next adventure!",
-    };
-
-    setMessages([...messages, newMessage, yoniReply]);
+    setMessages((prev) => [...prev, newMessage]);
     setMessage("");
+    setIsLoading(true);
+
+    try {
+      const token = sessionStorage.getItem("accessToken");
+
+      let preferences = null;
+
+      if (token) {
+        const preferencesResponse = await fetch(
+          "http://localhost:8080/api/categories/me",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        if (preferencesResponse.ok) {
+          preferences = await preferencesResponse.json();
+        } else {
+          console.error(
+            "Failed to load preferences:",
+            preferencesResponse.status,
+          );
+        }
+      }
+
+      console.log("User preferences:", preferences);
+
+      const response = await fetch("http://localhost:8000/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: newMessage.text,
+          // temporary set up
+          destination: "Singapore,Singapore",
+          preferences: preferences,
+          personalized: preferences !== null,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      const yoniReply = {
+        sender: "assistant",
+        text: data.reply,
+      };
+
+      setMessages((prev) => [...prev, yoniReply]);
+    } catch (error) {
+      console.error("Yoni API error:", error);
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: "assistant",
+          text: "Sorry, something went wrong. Please try again.",
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   };
   //   console.log("messages: ", messages);
 
@@ -47,9 +113,16 @@ function AIAssistant() {
 
             {messages.map((msg, index) => (
               <div key={index} className={`ai-message ${msg.sender}`}>
-                {msg.text}
+                {msg.sender === "assistant" ? (
+                  <ReactMarkdown>{msg.text}</ReactMarkdown>
+                ) : (
+                  msg.text
+                )}
               </div>
             ))}
+            {isLoading && (
+              <div className="ai-message assistant">Yoni is thinking...</div>
+            )}
           </div>
           <div className="ai-chat-input">
             <input
@@ -63,7 +136,11 @@ function AIAssistant() {
                 }
               }}
             />
-            <button onClick={handleSend} aria-label="Send message">
+            <button
+              onClick={handleSend}
+              disabled={isLoading}
+              aria-label="Send message"
+            >
               <svg
                 width="18"
                 height="18"
