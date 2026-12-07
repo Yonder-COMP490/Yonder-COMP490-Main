@@ -348,6 +348,12 @@ export default function Profile() {
         {header}
         <main className="profile">
           <div className="profile-heading">
+            <h1>
+              {[isEditing ? editForm.firstName : profile.firstName,
+                isEditing ? editForm.lastName : profile.lastName]
+                .filter(Boolean)
+                .join(" ") || "Your Profile"}
+            </h1>
             <div className="profile-avatar-column">
               <div className="profile-avatar">
                 <img
@@ -383,12 +389,6 @@ export default function Profile() {
                 </label>
               )}
             </div>
-            <h1>
-              {[isEditing ? editForm.firstName : profile.firstName,
-                isEditing ? editForm.lastName : profile.lastName]
-                .filter(Boolean)
-                .join(" ") || "Your Profile"}
-            </h1>
           </div>
 
           <form className="profile-edit-form" onSubmit={handleProfileSave}>
