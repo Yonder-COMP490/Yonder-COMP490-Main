@@ -34,7 +34,7 @@
     justify-content: space-between;
     gap: 15px;
     padding: 15px 20px;
-    background-color: #f2f2f2;
+    background-color: #F9F8F4;
     border-radius: 8px;
     cursor: pointer;
     font-size: 20px;
@@ -43,7 +43,7 @@
 }
 
 .budget-section-header:hover {
-    background-color: #e8e8e8;
+    background-color: #F9F8F4;
 }
 
 .budget-section-left {
@@ -72,7 +72,7 @@
 
 .budget-items > p {
     margin: 12px 0;
-    color: #777;
+    color: #576C60;
     font-size: 14px;
 }
 
@@ -82,7 +82,7 @@
     align-items: center;
     gap: 15px;
     padding: 12px 15px;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid #A4A8A1;
     font-size: 16px;
 }
 
@@ -95,7 +95,7 @@
 }
 
 .budget-item-clickable:hover {
-    background-color: #f5f5f5;
+    background-color: #F9F8F4;
 }
 
 .budget-item-name {
@@ -120,15 +120,15 @@
 
 .budget-item-actions button {
     padding: 6px 10px;
-    border: 1px solid #ccc;
+    border: 1px solid #A4A8A1;
     border-radius: 5px;
-    background-color: white;
+    background-color: #FCFBF9;
     cursor: pointer;
     font-size: 13px;
 }
 
 .budget-item-actions button:hover:not(:disabled) {
-    background-color: #e8e8e8;
+    background-color: #F9F8F4;
 }
 
 .budget-item-actions button:disabled {
@@ -141,16 +141,16 @@
 .budget-add-button {
     margin-top: 10px;
     padding: 10px 15px;
-    border: 1px solid #ccc;
+    border: 1px solid #A4A8A1;
     border-radius: 6px;
-    background-color: white;
+    background-color: #FCFBF9;
     cursor: pointer;
     font-size: 15px;
     transition: background-color 0.15s ease;
 }
 
 .budget-add-button:hover:not(:disabled) {
-    background-color: #f2f2f2;
+    background-color: #F9F8F4;
 }
 
 .budget-add-button:disabled {
@@ -167,15 +167,15 @@
     align-items: center;
     padding: 15px;
     margin-top: 10px;
-    background-color: #f7f7f7;
-    border: 1px solid #e5e5e5;
+    background-color: #F9F8F4;
+    border: 1px solid #A4A8A1;
     border-radius: 6px;
 }
 
 .budget-add-form input {
     min-width: 0;
     padding: 9px 10px;
-    border: 1px solid #ccc;
+    border: 1px solid #A4A8A1;
     border-radius: 5px;
     font-size: 15px;
     box-sizing: border-box;
@@ -192,15 +192,15 @@
 
 .budget-add-form button {
     padding: 9px 15px;
-    border: 1px solid #ccc;
+    border: 1px solid #A4A8A1;
     border-radius: 5px;
-    background-color: white;
+    background-color: #FCFBF9;
     cursor: pointer;
     font-size: 14px;
 }
 
 .budget-add-form button:hover:not(:disabled) {
-    background-color: #e8e8e8;
+    background-color: #F9F8F4;
 }
 
 .budget-add-form button:disabled {
@@ -217,7 +217,7 @@
     gap: 15px;
     margin-top: 30px;
     padding: 20px;
-    border-top: 2px solid #333;
+    border-top: 2px solid #264235;
     font-size: 24px;
     font-weight: bold;
 }

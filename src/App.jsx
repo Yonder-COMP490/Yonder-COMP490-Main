@@ -102,6 +102,8 @@ function TripScopedProviders({ children }) {
  * @returns {JSX.Element} Application routes and shared providers.
  */
 function AppRoutes() {
+  const location = useLocation();
+  const userId = sessionStorage.getItem("userId");
   return (
     <TripScopedProviders>
       <Routes>
@@ -125,7 +127,7 @@ function AppRoutes() {
         <Route path="/backend-test" element={<BackendTest />} />
       </Routes>
 
-      <AIAssistant />
+      <AIAssistant key={userId || "guest"} />
     </TripScopedProviders>
   );
 }

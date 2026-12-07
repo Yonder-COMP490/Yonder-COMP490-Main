@@ -1,21 +1,36 @@
-
 /**
  * Class name: TripAPI
- * Date: 11/6/2026
+ * Date: 12/2/2026
  * Programmer: Ryan Sommerhauser
- * Description: Handles API requests for retrieving and updating
- * trips. Serializes trip data, including trip sections, before
- * sending updates to the backend.
+ * Description: Handles API requests for listing, retrieving, creating,
+ * updating, and deleting trips. Serializes trip data, including its
+ * associated trip sections, before sending updates to the backend.
  */
 
-const API_URL = "http://localhost:8080/api/trip";
-const TRIPS_API_URL = "http://localhost:8080/api/trips";
+const API_URL = "http://localhost:8080/api/trips";
+
+/**
+ * Validates a trip ID and returns its trip-specific API URL.
+ *
+ * @param {number|string} tripId - The selected trip ID.
+ * @returns {string} The trip-specific API URL.
+ * @throws {Error} If the trip ID is invalid.
+ */
+function tripUrl(tripId) {
+  const id = Number(tripId);
+
+  if (!Number.isInteger(id) || id < 1) {
+    throw new Error("A valid trip ID is required.");
+  }
+
+  return `${API_URL}/${id}`;
+}
 
 /**
  * Converts a trip object into the format expected by the backend.
  *
- * Includes the trip's basic information and its associated trip
- * sections. Missing section coordinates are converted to null.
+ * Includes the trip's basic information and associated trip sections.
+ * Missing section coordinates are converted to null.
  *
  * @param {Object} trip - The trip object to serialize.
  * @returns {Object} The formatted trip data.
@@ -44,46 +59,90 @@ function serializeTrip(trip) {
 
 class TripAPI {
   /**
-   * Retrieves the original sample trip from the backend.
+   * Retrieves all trips from the backend.
    *
-   * @returns {Promise<Object>} A promise containing the trip data.
+   * @returns {Promise<Array>} A promise containing the trips.
    * @throws {Error} If the request fails.
    */
-  async get() {
+  async getAll() {
     const response = await fetch(API_URL);
 
     if (!response.ok) {
-      throw new Error("Failed to load trip.");
+      const details = await response.text();
+
+      throw new Error(
+        `Failed to load trips (${response.status}): ${details}`
+      );
     }
 
-    return await response.json();
+    return response.json();
   }
 
   /**
-   * Updates the selected trip using its unique identifier.
+   * Retrieves a specific trip by its ID.
    *
-   * Serializes the supplied trip before sending it to the
-   * trip-specific backend endpoint.
+   * @param {number|string} tripId - The selected trip ID.
+   * @returns {Promise<Object>} A promise containing the trip.
+   * @throws {Error} If the request fails or the ID is invalid.
+   */
+  async getById(tripId) {
+    const response = await fetch(tripUrl(tripId));
+
+    if (!response.ok) {
+      const details = await response.text();
+
+      throw new Error(
+        `Failed to load trip (${response.status}): ${details}`
+      );
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Creates a new trip.
+   *
+   * The request must match the backend CreateTripRequest structure.
+   *
+   * @param {Object} request - The trip creation request.
+   * @returns {Promise<Object>} A promise containing the created trip.
+   * @throws {Error} If the request fails.
+   */
+  async create(request) {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(request),
+    });
+
+    if (!response.ok) {
+      const details = await response.text();
+
+      throw new Error(
+        `Failed to create trip (${response.status}): ${details}`
+      );
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Updates a trip using its unique identifier.
    *
    * @param {Object} trip - The updated trip information.
    * @returns {Promise<Object>} A promise containing the updated trip.
-   * @throws {Error} If the trip ID is missing or the request fails.
+   * @throws {Error} If the trip ID is invalid or the request fails.
    */
   async update(trip) {
-    if (!Number.isInteger(trip?.id)) {
-      throw new Error("A valid trip ID is required.");
-    }
-
-    const response = await fetch(
-      `${TRIPS_API_URL}/${trip.id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(serializeTrip(trip)),
-      }
-    );
+    const response = await fetch(tripUrl(trip?.id), {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(serializeTrip(trip)),
+    });
 
     if (!response.ok) {
       const details = await response.text();
@@ -93,28 +152,27 @@ class TripAPI {
       );
     }
 
-    return await response.json();
+    return response.json();
   }
 
   /**
-   * Deletes the selected trip by ID.
+   * Deletes a trip by its ID.
    *
-   * @param {number} tripId - ID of the trip to delete.
+   * @param {number|string} tripId - The ID of the trip to delete.
    * @returns {Promise<void>}
+   * @throws {Error} If the request fails or the ID is invalid.
    */
   async delete(tripId) {
-    if (!Number.isInteger(tripId) || tripId <= 0) {
-      throw new Error("Invalid trip ID.");
-    }
-
-    const response = await fetch(
-      `http://localhost:8080/api/trips/${tripId}`,
-      { method: "DELETE" }
-    );
+    const response = await fetch(tripUrl(tripId), {
+      method: "DELETE",
+    });
 
     if (!response.ok) {
       const details = await response.text();
-      throw new Error(`Failed to delete trip: ${details}`);
+
+      throw new Error(
+        `Failed to delete trip (${response.status}): ${details}`
+      );
     }
   }
 }

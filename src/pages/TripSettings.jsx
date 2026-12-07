@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import TripAPI from "../api/TripAPI";
+import TripCoverImage from "../components/TripCoverImage";
 import "./TripSettings.css";
+
+const DEFAULT_COVER =
+  "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&auto=format&fit=crop&q=85";
 
 const CURRENCIES = [
   ["USD", "US Dollar ($)"],
@@ -185,9 +189,17 @@ export default function TripSettings() {
           ))}
         </select>
 
-        <div className="trip-settings-coming-soon">
+        <div className="trip-settings-cover">
           <label>Trip Cover Photo</label>
-          <div aria-disabled="true">Coming soon</div>
+          <TripCoverImage
+            className="trip-settings-cover-image"
+            location={form.location}
+            fallback={DEFAULT_COVER}
+            alt={`${form.location || "Trip"} cover photo`}
+          />
+          <p className="trip-settings-cover-note">
+            From Google Maps for this trip's location. Change the location and save to update it on the Home page.
+          </p>
         </div>
         <div className="trip-settings-coming-soon">
           <label>Share / Invite to Trip</label>

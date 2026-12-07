@@ -21,6 +21,12 @@ Important Functions:
         Output: Predicted rating or None if no suitable
         neighbors are found.
 
+    predict_user_profile(user, k=7):
+        Input: User ratings and number of nearest neighbors.
+        Output: Completed user preference profile with
+        predicted ratings for missing categories where
+        suitable neighbors are available.
+
 Important Data Structures:
     pandas DataFrame:
         Stores ratings for 24 place categories.
@@ -82,7 +88,7 @@ data = data.rename(columns={
 	"Category 24" : "gardens"
 })
 
-# prepeare rating data for reference and test groups
+# prepare rating data for reference and test groups
 ratings = data.drop(columns=["user_id"])
 
 # converting all ratings to numeric values
@@ -175,6 +181,42 @@ def predict_rating(test_user, category, k=5):
 	predicted_rating = sum(neighbor_ratings) / len(neighbor_ratings)
 	return predicted_rating
 
+# Vectorized collaborative filtering for real-time recommendations
+def predict_user_profile(user, k=7):
+    """Predict all missing ratings for a user profile."""
+
+    profile = user.copy()
+
+    # Find categories with known preferences
+    known = user.dropna()
+
+    # Compare all reference users at once
+    shared = reference_users[known.index]
+
+    # Count overlapping ratings
+    overlap = shared.notna().sum(axis=1)
+
+    # Calculate mean absolute differences
+    distances = shared.sub(known).abs().mean(axis=1)
+
+    # Keep users with at least three shared ratings
+    distances = distances[overlap >= 3]
+
+    # Sort neighbors by distance
+    distances = distances.sort_values(kind="stable")
+
+    # Predict missing categories
+    for category in user.index:
+        if pd.isna(user[category]):
+
+            neighbor_ratings = reference_users.loc[
+                distances.index, category
+            ].dropna().head(k)
+
+            if not neighbor_ratings.empty:
+                profile[category] = neighbor_ratings.mean()
+
+    return profile
 
 # -------- Optional evaluation experiments(not run automatically) ------
 
