@@ -42,8 +42,8 @@ def get_top_categories(preferences, top_n=5):
     # Predict missing preferences
     profile = predict_user_profile(user)
    #  tests
-    print("\nFull predicted user profile:")
-    print(profile.sort_values(ascending=False))
+   #  print("\nFull predicted user profile:")
+   #  print(profile.sort_values(ascending=False))
 
     # Sort categories by preference rating
     top_categories = (
@@ -60,9 +60,10 @@ def recommend_places(preferences, destination,
 
     top_categories = get_top_categories(preferences, top_n)
 
-# temp check
-    print("Top predicted categories:")
-    print(top_categories)
+# check
+    print("\n[ML] Top predicted categories:")
+    for category, score in top_categories.items():
+        print(f"{category:<18} {score:.2f}")
 # end
 
     recommendations = []
@@ -96,25 +97,21 @@ def recommend_places(preferences, destination,
 
     return recommendations
 
-if __name__ == "__main__":
-
-    preferences = {
-        "museums": 5,
-        "restaurants": 4,
-        "beaches": 5,
-        "parks": 5,
-        "malls": 2
-    }
-
-    recommendations = recommend_places(
-        preferences,
-        "Tokyo, Japan"
-    )
-
-    print(json.dumps(
-        recommendations,
-        indent=4,
-        ensure_ascii=False
-    ))
-
-    print(f"\nTotal recommendations: {len(recommendations)}")
+# if __name__ == "__main__":
+#     preferences = {
+#         "museums": 5,
+#         "restaurants": 4,
+#         "beaches": 5,
+#         "parks": 5,
+#         "malls": 2
+#     }
+#     recommendations = recommend_places(
+#         preferences,
+#         "Tokyo, Japan"
+#     )
+#     print(json.dumps(
+#         recommendations,
+#         indent=4,
+#         ensure_ascii=False
+#     ))
+#     print(f"\nTotal recommendations: {len(recommendations)}")

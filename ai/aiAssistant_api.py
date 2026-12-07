@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, Dict
 from ai.personalized_recommender import recommend_places
+from ai.intent_analyzer import analyze_message
 
 load_dotenv()
 
@@ -39,24 +40,32 @@ class ChatRequest(BaseModel):
 def chat(request: ChatRequest):
 
 	user_input = request.message
+	analysis = analyze_message(request.message)
+	destination = analysis.destination
+	print(f"\n[YONI] Intent: {analysis.intent}")
+	print(f"[YONI] Destination: {destination}")
 
 	if (
-		request.personalized
-		and request.destination
+		analysis.intent == "recommendation"
+		and request.personalized
+		and destination
 		and request.preferences
 	):
 		recommendations = recommend_places(
 				request.preferences,
-				request.destination
+				destination
 			)
+
+		print("\n[RECOMMENDER] Selected places:")
+		for place in recommendations:
+			print(f"{place['name']} | Rating: {place['rating']}")
 
 		user_input = (
 			f"User question: {request.message}\n"
-			f"Destination: {request.destination}\n"
+			f"Destination: {destination}\n"
 			f"Personalized recommendations:\n"
 			f"{json.dumps(recommendations, ensure_ascii=False)}"
 		)
-
 
 	response = client.responses.create(
 		model="gpt-5.4-nano",
@@ -93,5 +102,6 @@ def chat(request: ChatRequest):
 			input=user_input,
 			max_output_tokens=500
 		)
-	print("Token usage:", response.usage)
+	
+	print(f"\n[LLM] Total tokens: {response.usage.total_tokens}")
 	return {"reply": response.output_text}

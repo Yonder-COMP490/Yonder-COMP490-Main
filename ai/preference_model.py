@@ -21,6 +21,12 @@ Important Functions:
         Output: Predicted rating or None if no suitable
         neighbors are found.
 
+    predict_user_profile(user, k=7):
+        Input: User ratings and number of nearest neighbors.
+        Output: Completed user preference profile with
+        predicted ratings for missing categories where
+        suitable neighbors are available.
+
 Important Data Structures:
     pandas DataFrame:
         Stores ratings for 24 place categories.
@@ -82,7 +88,7 @@ data = data.rename(columns={
 	"Category 24" : "gardens"
 })
 
-# prepeare rating data for reference and test groups
+# prepare rating data for reference and test groups
 ratings = data.drop(columns=["user_id"])
 
 # converting all ratings to numeric values
@@ -175,7 +181,7 @@ def predict_rating(test_user, category, k=5):
 	predicted_rating = sum(neighbor_ratings) / len(neighbor_ratings)
 	return predicted_rating
 
-# new function
+# Vectorized collaborative filtering for real-time recommendations
 def predict_user_profile(user, k=7):
     """Predict all missing ratings for a user profile."""
 

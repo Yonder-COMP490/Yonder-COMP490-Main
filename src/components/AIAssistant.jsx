@@ -34,26 +34,29 @@ function AIAssistant() {
       let preferences = null;
 
       if (token) {
-        const preferencesResponse = await fetch(
-          "http://localhost:8080/api/categories/me",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
+        try {
+          const preferencesResponse = await fetch(
+            "http://localhost:8080/api/categories/me",
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
             },
-          },
-        );
-
-        if (preferencesResponse.ok) {
-          preferences = await preferencesResponse.json();
-        } else {
-          console.error(
-            "Failed to load preferences:",
-            preferencesResponse.status,
           );
+
+          if (preferencesResponse.ok) {
+            preferences = await preferencesResponse.json();
+          } else {
+            console.error(
+              "Failed to load preferences:",
+              preferencesResponse.status,
+            );
+          }
+        } catch (error) {
+          console.error("Preferences API error: ", error);
         }
       }
-
       console.log("User preferences:", preferences);
 
       const response = await fetch("http://localhost:8000/chat", {
@@ -63,13 +66,13 @@ function AIAssistant() {
         },
         body: JSON.stringify({
           message: newMessage.text,
-          // temporary set up
-          destination: "Singapore,Singapore",
+          // temporary set up - location by default (if needed)
+          //  destination: "Singapore,Singapore",
           preferences: preferences,
           personalized: preferences !== null,
         }),
       });
-
+      console.log("[User] Preferences: ", preferences);
       if (!response.ok) {
         throw new Error(`Request failed: ${response.status}`);
       }
@@ -96,7 +99,6 @@ function AIAssistant() {
       setIsLoading(false);
     }
   };
-  //   console.log("messages: ", messages);
 
   return (
     <>
