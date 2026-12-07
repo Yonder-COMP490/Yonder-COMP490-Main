@@ -9,9 +9,9 @@ load_dotenv()
 api_key = os.getenv("GOOGLE_PLACES_KEY")
 
 if api_key:
-	print("API key loaded successfully!")
+	print("[GOOGLE PLACES] API key loaded")
 else:
-	print("API key not found")
+	print("[GOOGLE PLACES] API key not found")
 
 def search_places(query, page_size=5):
 	if not api_key:
@@ -39,7 +39,6 @@ def search_places(query, page_size=5):
 	}
 
 	response = requests.post(url, headers=headers, json=body, timeout=15)
-	# print(response.status_code)
 	response.raise_for_status()
 	data = response.json()
 	places = []
