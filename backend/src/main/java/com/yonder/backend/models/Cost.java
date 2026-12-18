@@ -7,7 +7,7 @@ import java.math.BigDecimal;
  * Class name: Cost
  * Date: 10/11/2026
  * Programmer: Ryan Sommerhauser
- * Description: This class provides a way to have a cost with an upper and lower estimate and can represent multiple currencies
+ * Description: This class provides a way to have create a cost object with an upper and lower estimate, and can represent multiple currencies
  */
 public class Cost {
     private BigDecimal lowerEnd;
