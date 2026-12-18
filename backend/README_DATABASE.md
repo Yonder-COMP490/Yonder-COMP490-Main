@@ -1,112 +1,269 @@
-# Yonder-COMP490-Main
-Comp 490 Senior design project Main repository, for the project YONDER... (Improve description)
+# Yonder Backend Database Guide
 
-Java download:
-https://code.visualstudio.com/docs/languages/java
+This document describes the PostgreSQL database and the current Spring
+Persistence setup for the Yonder backend.
 
-Build tool:
-Maven for Java is included in the Extension Pack for Java. VS Code can run Maven goals through that extension; a separate Maven installation is optional when working through VS Code. To run the `mvn` command directly in a terminal, install Apache Maven and add it to PATH (https://maven.apache.org/install.html). --> Note from Bartle: I used the maven from the Extention pack, havent downloaded maven directly.
+## Technology Stack
 
-Extentions installed:
--Extension Pack for Java
--SQLTools - (by Matheus Teixeira)
--PostgreSQL - (by Chris Kolkman)
+- Java 25
+- Spring Boot 4.1.1
+- Spring Data JPA
+- Spring JDBC / `JdbcTemplate`
+- PostgreSQL
+- PostgreSQL JDBC driver 42.7.13
+- Maven Wrapper
+- Spring Security with BCrypt and HS256 JWT authentication
 
-## Backend database setup
+The backend project is in `backend/`. Run Maven commands from that directory.
 
-### Local versions
+## Prerequisites
 
-- Java: Eclipse Temurin OpenJDK 25
-- PostgreSQL JDBC driver: 42.7.13 (pgJDBC)
+Install or configure:
 
-The PostgreSQL installer installs the database server and related tools. The JDBC driver is a separate Java dependency; it must be on the Java project's classpath for Java code to connect to PostgreSQL. pgJDBC 42.7.13 supports Java 8 and newer and PostgreSQL 8.4 and newer. Driver testing is currently limited to PostgreSQL 9.1 and newer.
+- Java 25
+- PostgreSQL
+- A PostgreSQL database for Yonder
+- VS Code Java extension support, or another Java IDE
 
-The Spring Boot Maven project is the `backend/` folder containing this README and `pom.xml`. There is no need to generate another project. Open this folder as the Maven project, or run commands from it.
+Verify Java:
 
-## Java 25 setup for local terminal use
+```powershell
+java -version
+```
 
-When running Maven from PowerShell, make sure the shell is using Java 25 instead of an older JDK. The projects target Java 25 and the installed local JDK is Eclipse Temurin 25. If `JAVA_HOME` still points to an older Java installation, Maven can fail with a release-version mismatch.
-
-Set the environment for the current terminal session before running any `mvn` or `./mvnw.cmd` commands:
+For a local Eclipse Temurin JDK 25 installation, PowerShell can use:
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot"
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
-```
-
-Then verify:
-
-```powershell
 java -version
-mvn -version
+.\mvnw.cmd -version
 ```
 
-If the Java version still appears incorrect, close and reopen the terminal and run the commands again. VS Code may also need a restart after the JDK change so the editor and terminal both pick up the new installation.s
+The PostgreSQL JDBC driver is declared in `pom.xml`. Maven installs it as a
+runtime dependency; it does not need to be downloaded separately.
 
-## JDBC driver dependency
+## Database Setup
 
-The pgJDBC 42.7.13 dependency is declared in `pom.xml`. Maven downloads the driver and adds it to the project's classpath when the project is built; do not download the JAR manually.
+Create a PostgreSQL database, for example:
 
-## Database credentials
+```sql
+CREATE DATABASE yonder;
+```
 
-Create a `backend/.env` file with your local database credentials. This file is ignored by Git; do not commit it.
+The default application connection points to:
+
+```text
+jdbc:postgresql://localhost:5432/Yonder
+```
+
+Database table creation is not automatic. After creating the database, run
+`src/main/resources/init.sql` once using pgAdmin's Query Tool or `psql`.
+
+The script uses `CREATE TABLE IF NOT EXISTS`, so rerunning it does not replace
+existing tables. It creates the application tables but does not insert
+application data or back up existing data.
+
+## Environment Configuration
+
+Create `backend/.env`. The file is ignored by Git and must not be committed.
+The backend loads `DB_`, `JWT_`, and `CLOUDINARY_` properties at startup.
 
 ```dotenv
 DB_URL=jdbc:postgresql://localhost:5432/yonder
 DB_USER=postgres
 DB_PASSWORD=your_local_password
+
+JWT_SECRET_KEY=your_base64_encoded_secret
 JWT_ENABLED=true
-JWT_SECRET_KEY=your_base64_encoded_random_secret
-```
 
-Generate a fresh Base64-encoded JWT secret with at least 32 random bytes; do not use the example text above as the actual key. Keep the `.env` file private and do not commit it. JWT is disabled by default; setting `JWT_ENABLED=true` enables it. The backend loads `DB_`, `JWT_`, and `CLOUDINARY_` values from `.env` at startup. These can also be supplied as environment variables.
-
-## Initialize the database
-Create the `yonder` database first, then run `src/main/resources/init.sql` once against it using pgAdmin's Query Tool or `psql`. The script creates the tables; it does not create the database and is not run automatically when the backend starts.
-
-## Cloudinary avatar uploads
-
-Add these values to `backend/.env` to enable signed avatar uploads:
-
-```dotenv
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Keep the API secret private. The backend returns a short-lived upload signature;
-the frontend sends the image directly to Cloudinary and saves the returned
-`secure_url` with the profile.
+The Spring properties in `application.properties` are:
 
-## Build and test
+```properties
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/Yonder}
+spring.datasource.username=${DB_USER:postgres}
+spring.datasource.password=${DB_PASSWORD:1234}
 
-From the `backend/` directory, run the included Maven wrapper:
+security.jwt.secret-key=${JWT_SECRET_KEY}
+security.jwt.expiration-time=3600000
 
-```powershell
-./mvnw.cmd test
+cloudinary.cloud-name=${CLOUDINARY_CLOUD_NAME:}
+cloudinary.api-key=${CLOUDINARY_API_KEY:}
+cloudinary.api-secret=${CLOUDINARY_API_SECRET:}
 ```
 
-Alternatively, use the Maven for Java extension in VS Code to run the `test` goal. The wrapper and VS Code extension avoid the need to install Maven separately. Maven reads `pom.xml` and downloads declared dependencies; it does not recreate the project structure. Build output is generated in `target/` and does not need to be committed.
+Generate a unique Base64-encoded secret with at least 32 random bytes. Do not
+reuse the example or any secret that has already been committed to Git.
 
-## Connection details
+> `JWT_ENABLED` in `.env` is currently not read by the Java backend. JWT
+> authentication is controlled by the Spring Security filter configuration.
+> `security.jwt.enabled` is also not implemented as a feature switch in the
+> current code.
 
-I will give database credentials in Person.(Not good to store credentials in a shared file.)
+## Persistence Architecture
 
+Yonder uses two persistence approaches:
 
--------------
-Added swagger UI to see the endpoints in the web. http://localhost:8080/swagger-ui/index.html
+### Spring Data JPA
 
-"email": "test@example.com",
-  "password": "secret123"
+These model classes are JPA entities:
 
--------------
-In a new terminal in backend run : .\mvnw.cmd spring-boot:run
+- `User`
+- `Profile`
+- `Categorie`
 
-In another terminal run: npm.cmd run dev
+Their corresponding Spring Data repositories extend `JpaRepository`:
 
+- `UserRepository`
+- `ProfileRepository`
+- `CategorieRepository`
 
-SELECT current_database(), inet_server_addr(); --> run in the SQL query in the PostgreSQL extention query editor to verify connection to online database if needed.
+Spring creates the repository implementations and handles CRUD operations and
+generated queries. `User` implements Spring Security's `UserDetails`
+interface, and `UserRepository.findByEmail(...)` is used to locate accounts
+during login and JWT authentication.
 
+### Spring JDBC
 
-------------
-In case of 
+Trip persistence currently uses `JdbcTemplate`:
+
+- `TripRepository`
+- `JunctionUserTripRepository`
+
+`Trip` is not a JPA entity. It is mapped manually by `TripRepository`.
+
+## Database Tables
+
+`init.sql` defines the following tables:
+
+| Table | Purpose |
+|---|---|
+| `users` | Login identity and BCrypt password hash |
+| `profiles` | Optional profile name, biography, and avatar URL |
+| `categories` | User travel preference values |
+| `trips` | Trip dates, name, and preferred currency |
+| `activities` | Activities associated with trips |
+| `costs` | Shared lower/upper cost ranges and currency |
+| `budgetItem` | Trip budget entries |
+| `pointOfInterest` | Points of interest associated with trips |
+| `housingBooking` | Housing stays associated with trips |
+| `junctionUserTrip` | Many-to-many relationship between users and trips |
+| `contact_info` | Optional contact information associated with users |
+
+Some of these tables are currently used by the JPA or JDBC implementation,
+while others may be prepared for future or partially implemented features.
+
+## Important Relationships
+
+- `profiles.user_id` is both the primary key and foreign key to `users.user_id`.
+- `categories.user_id` is both the primary key and foreign key to `users.user_id`.
+- `junctionUserTrip` uses `(user_id, trip_id)` as a composite primary key.
+- Trip-related records such as activities, housing, and budget items use
+  `trip_id` as a foreign key.
+- Selected foreign keys use `ON DELETE CASCADE`, so deleting a parent can
+  delete dependent child records.
+
+The JPA relationships for profiles and categories use `@MapsId`, `@OneToOne`,
+and `@JoinColumn` so that the user's ID is shared by both records.
+
+## Authentication and Password Storage
+
+User passwords are not stored as plaintext.
+
+During registration:
+
+1. The backend validates the email and password.
+2. Spring's `BCryptPasswordEncoder` creates a BCrypt password hash.
+3. JPA stores the hash in `users.password_hash`.
+4. The backend creates a matching profile and category record.
+5. The backend issues an HS256 JWT access token.
+
+During login:
+
+1. Spring Security receives the email and plaintext password.
+2. `DaoAuthenticationProvider` loads the `User` through
+   `UserDetailsService`.
+3. BCrypt compares the submitted password with `password_hash`.
+4. `JwtService` creates a one-hour access token signed with
+   `JWT_SECRET_KEY`.
+
+The backend currently does not provide refresh tokens.
+
+## Cloudinary Avatar Storage
+
+Cloudinary is a third-party image service used for avatar uploads.
+
+The backend:
+
+1. Authenticates the profile request with the JWT.
+2. Generates a short-lived Cloudinary upload signature.
+3. Limits uploads to JPG, PNG, and WebP.
+4. Keeps the Cloudinary API secret on the server.
+
+The frontend uploads the image directly to Cloudinary. Cloudinary returns a
+secure image URL, and the backend stores that URL in `profiles.avatar_url`.
+The image file itself is stored in Cloudinary, not PostgreSQL.
+
+## Running the Backend
+
+From `backend/`:
+
+```powershell
+.\mvnw.cmd clean spring-boot:run
+```
+
+The backend normally runs at:
+
+```text
+http://localhost:8080
+```
+
+Swagger UI is available at:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+Stop the process with `Ctrl+C`.
+
+## Running Tests
+
+From `backend/`:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Test results are written by Maven under `target/`.
+
+## Troubleshooting
+
+### Database connection failure
+
+Verify that:
+
+- PostgreSQL is running.
+- The database exists.
+- `DB_URL`, `DB_USER`, and `DB_PASSWORD` are correct.
+- The database is not blocked by the firewall or pg_hba rules.
+
+### `JWT_SECRET_KEY` missing or invalid
+
+Verify that `backend/.env` contains a valid Base64-encoded key. A missing key
+can prevent JWT creation or token verification.
+
+### Tables missing
+
+Run `src/main/resources/init.sql` against the configured database. Spring Boot
+does not execute this script automatically.
+
+### Avatar upload unavailable
+
+Verify that `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+`CLOUDINARY_API_SECRET` are configured. If they are missing, the backend
+returns a service-unavailable response for avatar signature requests.
