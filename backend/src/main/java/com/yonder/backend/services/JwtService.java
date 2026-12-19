@@ -15,6 +15,39 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+/**
+ * Class name: JwtService
+ * Date: 12/03/2026
+ * Programmer: Christian Bartle
+ * 
+ * Description: Creates and validates JSON Web Tokens (JWTs) for
+ * authentication. The signing secret and token lifetime are supplied through
+ * application configuration.
+ *
+ * Functions:
+ * - generateToken(UserDetails): Takes user details and returns a signed JWT.
+ * - generateToken(Map<String, Object>, UserDetails): Takes additional claims
+ *   and user details, and returns a signed JWT containing those claims.
+ * - extractUsername(String): Takes a JWT and returns its subject (username).
+ * - extractClaim(String, Function<Claims, T>): Takes a JWT and a claims
+ *   resolver, and returns the resolved claim value.
+ * - isTokenValid(String, UserDetails): Takes a JWT and user details, and
+ *   returns true if the token subject matches the username and the token has
+ *   not expired; otherwise returns false. Malformed or unverifiable tokens
+ *   may raise a JWT parsing exception.
+ * - getExpirationTime(): Returns the configured token lifetime in milliseconds.
+ *
+ * Data structures: Uses UserDetails for the authenticated user, a Map of
+ * extra claims, JJWT Claims for token claims, Date values for issued and
+ * expiration times, and a Key derived from the configured Base64 secret.
+ *
+ * Algorithm: Builds JWTs with the user's username as the subject, optional
+ * extra claims, an issue time, and an expiration time, then signs them with
+ * HMAC-SHA256. To read claims, it verifies the signature using the same key.
+ * Token validity checks that the username matches and that the expiration
+ * time has not passed. HMAC-SHA256 is used here as a symmetric signing
+ * algorithm, so the same configured secret signs and verifies tokens.
+ */
 @Service
 public class JwtService {
     @Value("${security.jwt.secret-key}")

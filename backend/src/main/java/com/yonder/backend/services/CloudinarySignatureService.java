@@ -15,6 +15,32 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Class name: CloudinarySignatureService
+ * Date: 12/05/2026
+ * Programmer: Christian Bartle
+ * Description: Creates signed upload details for a user's avatar so the
+ * client can upload an allowed image directly to Cloudinary.
+ *
+ * Functions:
+ * - createAvatarUploadSignature(Long): Takes a user ID and returns a
+ *   CloudinaryUploadSignatureResponse containing the Cloudinary account
+ *   details, upload parameters, timestamp, and signature. Throws a
+ *   ResponseStatusException with SERVICE_UNAVAILABLE if Cloudinary
+ *   configuration is missing.
+ * - sha1Hex(String): Takes the canonical string of upload parameters plus
+ *   the API secret and returns its SHA-1 digest as a hexadecimal string.
+ *
+ * Data structures: Uses a TreeMap to keep upload parameters sorted for
+ *      signing, a UUID for a unique public ID, an epoch-second timestamp, and
+ *      CloudinaryUploadSignatureResponse to return the upload details.
+ *
+ * Algorithm: Builds the upload parameters, sorts them by key, joins them
+ * as key-value pairs, appends the Cloudinary API secret, and computes a
+ * SHA-1 hexadecimal signature as required by Cloudinary's signed-upload
+ * format. The response restricts formats to JPG, PNG, and WebP and disables
+ * overwriting.
+ */
 @Service
 public class CloudinarySignatureService {
     private static final String ALLOWED_FORMATS = "jpg,png,webp";

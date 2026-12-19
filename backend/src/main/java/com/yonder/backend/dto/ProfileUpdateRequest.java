@@ -1,7 +1,24 @@
-package com.yonder.backend.dto; 
+package com.yonder.backend.dto;
 
-//for the profile. As the user needs to update their profile the first time, and might want to update it again. Thus a different DTO is needed. The user cant change the email, as it is the unique identifier for the user. Thus it is not included in this DTO. At least, for the time being.
-
+/**
+ * Class name: ProfileUpdateRequest
+ * Date: 12/04/2026
+ * Programmer: Christian Bartle
+ * 
+ * Description: Data transfer object used by the profile update endpoint to
+ * receive and return editable profile details. Email is intentionally excluded
+ * so this request cannot change the user's email address.
+ *
+ * Functions:
+ * - ProfileUpdateRequest(): Creates an empty request object for JSON
+ *   deserialization.
+ * - ProfileUpdateRequest(String, String, String, String): Takes the first
+ *   name, last name, bio, and avatar URL and stores them in the object.
+ * - Getters return the corresponding field value; setters update that value.
+ *
+ * Data structures: Stores four String values: firstName, lastName, bio,
+ * and avatarUrl.
+ */
 public class ProfileUpdateRequest {
     //
     private String firstName;
