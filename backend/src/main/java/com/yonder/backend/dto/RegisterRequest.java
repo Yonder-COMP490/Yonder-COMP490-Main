@@ -31,6 +31,8 @@ public class RegisterRequest {
     private int parks;
     private int malls; 
 
+    //default constructor.
+
     public String getEmail() {
         return email;
     }

@@ -40,7 +40,7 @@ public CategorieController(CategorieRepository categorieRepository) {
                     category.getMuseums(),
                     category.getRestaurants(),
                     category.getBeaches(),
-                    category.getParks(),
+                    category.getParks(), 
                     category.getMalls())))
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
