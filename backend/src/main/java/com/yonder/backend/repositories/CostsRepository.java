@@ -6,6 +6,35 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Class name: CostsRepository
+ * Date: 11/20/2026
+ * Programmer: Christian Bartle
+ * 
+ * Description: Handles database access for cost records using JdbcTemplate. (Not spring data like user and profile)
+ * Reads cost ranges and currencies from the costs table and inserts new costs.
+ *
+ * Functions:
+ * - findById(Long): Takes a cost ID and returns an Optional<Cost> containing
+ *   the matching cost, or an empty Optional if no row matches.
+ * - save(Cost): Takes a Cost and inserts its lower amount, upper amount, and
+ *   currency into the costs table; returns the generated cost ID.
+ *
+ * Data structures: Uses Cost to represent a lower and upper amount with a
+ * currency, List<Cost> to hold query results, and Optional<Cost> to represent
+ * whether a matching row was found.
+ *
+ * Algorithm: findById executes a parameterized SELECT, maps returned row
+ * values to a Cost, and returns the first result if present. save executes a
+ * parameterized INSERT and uses RETURNING to obtain the generated cost ID.
+ * Database queries and updates are delegated to JdbcTemplate.
+ * 
+ * Note: this table was created when we applied normalization to several of the 
+ * trip-dependant tables, which all had repeated parameters. these repeated 
+ * parameters were taken out and made into its own many-to-one table.
+ * 
+ */
+
 @Repository
 public class CostsRepository {
     private final JdbcTemplate jdbcTemplate;

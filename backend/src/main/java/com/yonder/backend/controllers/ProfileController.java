@@ -24,7 +24,36 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-//Almost the same as the regular controller, just slighly different for the testing of the spring data framework.
+/**
+ * Class name: ProfileController
+ * Date: 12/05/2026
+ * Programmer: Christian Bartle
+ *
+ * Description: Provides REST API endpoints for retrieving and updating the
+ * authenticated user's profile and requesting a Cloudinary avatar-upload
+ * signature. It handles HTTP requests and responses; profile persistence is
+ * performed through ProfileRepository, and upload-signature creation is
+ * delegated to CloudinarySignatureService.
+ *
+ * Functions:
+ * - getMyProfile(User): Accepts the authenticated user; returns an HTTP
+ *   response containing a ProfileResponse, or 404 if the profile is not found.
+ * - createAvatarUploadSignature(User): Accepts the authenticated user; returns
+ *   an HTTP response containing the signed Cloudinary upload details.
+ * - updateProfile(User, ProfileUpdateRequest): Accepts the authenticated user
+ *   and updated profile fields; saves them and returns the updated values, or
+ *   404 if the profile is not found.
+ *
+ * Data structures: Uses User, ProfileUpdateRequest, ProfileResponse, 
+ * CloudinaryUploadSignatureResponse and ProfileRepository. 
+ * Uses User as the authenticated principal,
+ * ProfileUpdateRequest for profile update data, ProfileResponse for profile
+ * data, CloudinaryUploadSignatureResponse for upload details, and
+ * ProfileRepository to access profile records.
+ *
+ * Note: The authenticated user's ID determines which profile is accessed.
+ * Authentication is handled by Spring Security. 
+ */
 @RestController
 @RequestMapping("/api/profile")
 @CrossOrigin(origins = "http://localhost:5173") //needed or it wont accept the front end.

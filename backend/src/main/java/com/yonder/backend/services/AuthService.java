@@ -19,6 +19,33 @@ import com.yonder.backend.repositories.UserRepository;
 import com.yonder.backend.repositories.CategorieRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Class name: AuthService
+ * Date: 12/03/2026
+ * Programmer: Christian Bartle
+ * Description: Handles user registration and login, including password
+ * encoding, authentication, and JWT generation.
+ *
+ * Important functions:
+ * - register(RegisterRequest): Takes registration details and returns an
+ *   AuthResponse containing a status message, user ID, and JWT. Validates the
+ *   email and password; raises AuthException for invalid input or a duplicate
+ *   email. Saves the user, profile, and category preferences in a transaction.
+ * - login(LoginRequest): Takes an email and password and returns an
+ *   AuthResponse containing a status message, user ID, and JWT on success.
+ *   Raises AuthException with UNAUTHORIZED status when authentication fails.
+ *
+ * Data structures: Uses RegisterRequest and LoginRequest as input DTOs,
+ * AuthResponse as the output DTO, User/Profile/Categorie as persisted entities,
+ * and repositories to access those records.
+ *
+ * Algorithm: Registration validates input, encodes the password with the
+ * configured PasswordEncoder, and saves the related records transactionally.
+ * Login delegates credential verification to Spring Security's
+ * AuthenticationManager, then looks up the user and generates a JWT. These
+ * framework-provided components avoid storing plaintext passwords and avoid
+ * implementing authentication and token handling manually.
+ */
 
 @Service
 public class AuthService {
@@ -63,7 +90,7 @@ public class AuthService {
         );
         user = userRepository.save(user);
 
-        //When a user is created, a profile should also be created for that user and introduced into the database profile table. Since the registration doesnt ask for any profile related information, the profile object is created with most fields null exept for the UserId.
+        // Create the associated profile; registration does not collect profile details.
         Profile profile = new Profile(
             user, 
             null, 
@@ -73,7 +100,7 @@ public class AuthService {
         profileRepository.save(profile);
         
 
-        //When a user is created, they are promped to select from 1-5(on the front end) on these 5 categories, which then get saved to the Categories table.
+        // Save the category preference scores submitted with registration.
         Categorie categorie = new Categorie(
             user, 
             request.getCatMuseum(), 

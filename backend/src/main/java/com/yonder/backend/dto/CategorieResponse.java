@@ -1,7 +1,23 @@
 package com.yonder.backend.dto;
 
+/**
+ * Class name: CategorieResponse
+ * Date: 12/03/2026
+ * Programmer: Christian Bartle
+ * Description: Data transfer object(DTO) containing the category preference
+ * scores returned by the category endpoint.
+ *
+ * Functions:
+ * - CategorieResponse(int, int, int, int, int): Takes the preference scores
+ *   for museums, restaurants, beaches, parks, and malls and stores them in a
+ *   response object.
+ * - Getters return the corresponding score; setters update that score.
+ *
+ * Data structures: Stores five int values: museums, restaurants, beaches,
+ * parks, and malls.
+ *
+ */
 public class CategorieResponse {
-    //
     private int museums;
     private int restaurants;
     private int beaches;

@@ -8,6 +8,23 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
+/**
+ * Class name: Profile
+ * Date: 12/10/2026
+ * Programmer: Christian Bartle
+
+ * Description: Represents a user's profile and corresponds to a row in the
+ * profiles table. A profile is associated one-to-one with a User, sharing the
+ * user's ID as its primary key.
+ *
+ * Functions:
+ * - Profile(): Creates an empty Profile object for JPA.
+ * - Profile(User, String, String, String, String): Creates a profile with its
+ *   associated user, first name, last name, bio, and avatar URL.
+ * - Getters and setters access the user and profile fields.
+ *
+ * Data structures: Stores the user ID as a Long and the profile fields as Strings.
+ */
 @Entity
 @Table(name = "profiles")
 public class Profile {
@@ -39,8 +56,6 @@ public class Profile {
     protected Profile() {
     }
 
-
-    //Mostly the same as the regular Profile.java
     public Profile(User user, String firstName, String lastName, String bio, String avatarUrl) {
         this.user = user;
         this.firstName = firstName;

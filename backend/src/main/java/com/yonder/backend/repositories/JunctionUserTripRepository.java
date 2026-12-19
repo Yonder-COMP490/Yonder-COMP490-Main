@@ -9,7 +9,7 @@ import java.util.Optional;
 
 
 /**
- * Class name: JunctionUserTrupRepository
+ * Class name: JunctionUserTripRepository
  * Date: 11/13/2026
  * Programmer: Christian Bartle
  *

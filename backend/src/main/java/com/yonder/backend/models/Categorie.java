@@ -9,7 +9,24 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
+/**
+ * Class name: Categorie
+ * Date: 12/04/2026
+ * Programmer: Christian Bartle
+ * 
+ * Description: Represents a user's category preferences and corresponds to a row
+ * in the categories table. Each category preference stores an integer score for
+ * museums, restaurants, beaches, parks, and malls.
+ *
+ * Functions:
+ * - Categorie(): Creates an empty Categorie object for JPA.
+ * - Categorie(User, int, int, int, int, int): Creates category preferences using
+ *   the associated user and each category score.
+ * - Getters and setters access the user ID and preference scores.
+ *
+ * Data structures: Stores the user ID as a Long and category preferences as int values.
+ * The user ID is also the primary key and is mapped to the associated User entity.
+ */
 @Entity 
 @Table(name= "categories")
 public class Categorie {
@@ -18,13 +35,12 @@ public class Categorie {
     @Column(name = "user_id")
     private Long userId;
 
-    //to handle foreign key contrain of userId
+    // Maps the shared primary key to the associated User entity.
     @MapsId 
     @OneToOne
     @JoinColumn(name = "user_id")
-    private User user; //user is a reference to the related User2 entity, so we could do for example, profile.getUser().getEmail(). and get the Users id by accessing the profile object.
+    private User user;
 
-    //
     @Column(name = "museums")
     private int museums;
 
